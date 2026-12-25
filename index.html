@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interaktivní 2D/3D výukový simulátor základní desky ASUS ProArt X870E-CREATOR WIFI. Vizualizace toku signálu mezi USB, čipsetem X870E, CPU, DDR5 RAM, NVMe SSD, GPU a DisplayPortem." />
+  <meta property="og:title" content="ASUS ProArt X870E-CREATOR WIFI — Interaktivní simulátor základní desky" />
+  <meta property="og:description" content="Výuková simulace komunikace komponent na základní desce ve 2D i 3D s přepínáním pohledu bez chladičů a úrovní výkladu." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d131f' stroke='%23c8a45d' stroke-width='4'/%3E%3Crect x='18' y='18' width='28' height='28' rx='4' fill='none' stroke='%2300e5ff' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23c8a45d'/%3E%3C/svg%3E" />
+  <title>ASUS ProArt X870E-CREATOR WIFI — Interaktivní simulátor základní desky</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">ProArt</div>
+        <div class="brand-text">
+          <h1>ASUS ProArt X870E-CREATOR WIFI</h1>
+          <span>Interaktivní výukový simulátor základní desky · Socket AM5</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <!-- 2D / 3D View Switcher -->
+        <div class="control-group" title="Přepnutí mezi 2D půdorysem a otočným 3D zobrazením">
+          <span class="group-label">Pohled</span>
+          <div class="segmented" id="view-mode-group">
+            <button class="seg-btn active" data-view="2d">2D Půdorys</button>
+            <button class="seg-btn" data-view="3d">3D Otočný</button>
+          </div>
+        </div>
+
+        <!-- Board Style Switcher -->
+        <div class="control-group" title="Přepnutí vizuální vrstvy základní desky">
+          <span class="group-label">Vrstva desky</span>
+          <div class="segmented" id="layer-mode-group">
+            <button class="seg-btn active" data-layer="dressed">S chladiči</button>
+            <button class="seg-btn" data-layer="bare">Bez chladičů (PCB)</button>
+            <button class="seg-btn" data-layer="schematic">Schéma</button>
+          </div>
+        </div>
+
+        <!-- Education Level Switcher -->
+        <div class="control-group" title="Úroveň odbornosti výkladu">
+          <span class="group-label">Výklad</span>
+          <div class="segmented" id="level-mode-group">
+            <button class="seg-btn active" data-level="basic">Základní</button>
+            <button class="seg-btn" data-level="advanced">Pokročilý</button>
+          </div>
+        </div>
+
+        <!-- Quick toggles -->
+        <div class="control-group toggles-group">
+          <button class="toggle-chip active" id="btn-toggle-gpu" title="Zobrazit/skrýt osazenou grafickou kartu v PCIe 5.0 x16">GPU karta</button>
+          <button class="toggle-chip active" id="btn-toggle-labels" title="Zobrazit popisky součástek na desce">Popisky</button>
+          <button class="toggle-chip active" id="btn-toggle-sound" title="Zapnout/vypnout jemný zvuk kliknutí">🔊 Zvuk</button>
+          <button class="toggle-chip" id="btn-rear-io" title="Detailní fotografie zadního I/O panelu">Zadní I/O</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT SIDEBAR: SCENARIOS & BUS LEGEND -->
+      <aside class="sidebar-left">
+        <div class="panel-header">
+          <h2>Výukové scénáře</h2>
+          <span class="badge-count">8 scénářů</span>
+        </div>
+
+        <div class="scenario-list" id="scenario-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <div class="legend-box">
+          <div class="legend-title">Barevná legenda sběrnic</div>
+          <div class="legend-grid" id="bus-legend">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER VIEWPORT: INTERACTIVE 2D/3D MOTHERBOARD -->
+      <section class="viewport-wrap">
+        <div class="viewport-hud-top">
+          <div class="hotkey-hint" id="hotkey-hint">
+            <kbd>W</kbd> Stiskni na klávesnici pro simulaci pohybu vpřed
+          </div>
+          <div class="camera-controls">
+            <button class="cam-btn" id="btn-cam-top" title="Kolmý 2D pohled shora">2D</button>
+            <button class="cam-btn" id="btn-cam-iso" title="3D izometrický pohled">3D Izo</button>
+            <button class="cam-btn" id="btn-cam-io" title="3D pohled na zadní I/O konektory">I/O bok</button>
+            <button class="cam-btn" id="btn-cam-zoom-in" title="Přiblížit">+</button>
+            <button class="cam-btn" id="btn-cam-zoom-out" title="Oddálit">−</button>
+            <button class="cam-btn" id="btn-cam-reset" title="Vycentrovat pohled">⟲</button>
+          </div>
+        </div>
+
+        <div class="viewport" id="viewport">
+          <div class="scene-camera" id="scene-camera">
+            <div class="board-pivot" id="board-pivot">
+              <div class="board-plane" id="board-plane">
+                <!-- 3D PCB side thickness edges -->
+                <div class="pcb-edge pcb-edge-bottom"></div>
+                <div class="pcb-edge pcb-edge-right"></div>
+                <div class="pcb-edge pcb-edge-left-io">
+                  <div class="rear-io-wall-texture"></div>
+                </div>
+
+                <!-- Aligned Motherboard Visual Layers -->
+                <img class="board-img layer-dressed" id="img-dressed" src="assets/board_dressed.png" alt="ASUS ProArt X870E-CREATOR WIFI s chladiči" draggable="false" />
+                <img class="board-img layer-bare" id="img-bare" src="assets/board_bare.png" alt="ASUS ProArt X870E-CREATOR WIFI odkryté PCB bez chladičů" draggable="false" />
+                <svg class="board-svg-schematic" id="svg-schematic" viewBox="0 0 876 1044" preserveAspectRatio="none"></svg>
+
+                <!-- 3D Extruded Hardware Components (visible cleanly in 3D, sleek overlay in 2D) -->
+                <div class="hardware-3d" id="hardware-3d">
+                  <!-- CPU Ryzen AM5 block -->
+                  <div class="hw-cpu" data-comp="CPU">
+                    <div class="hw-cpu-top">
+                      <span class="hw-cpu-logo">AMD RYZEN</span>
+                      <span class="hw-cpu-sub">AM5 · Zen 5</span>
+                      <div class="cpu-dies">
+                        <div class="die ccd">CCD1</div>
+                        <div class="die ccd">CCD2</div>
+                        <div class="die iod">I/O Die</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 4x DDR5 RAM modules -->
+                  <div class="hw-ram-bank" data-comp="RAM">
+                    <div class="hw-dimm dimm-1"><span>DDR5</span></div>
+                    <div class="hw-dimm dimm-2"><span>DDR5</span></div>
+                    <div class="hw-dimm dimm-3"><span>DDR5</span></div>
+                    <div class="hw-dimm dimm-4"><span>DDR5</span></div>
+                  </div>
+
+                  <!-- Discrete ProArt RTX GPU in PCIEX16(G5)_1 -->
+                  <div class="hw-gpu" id="hw-gpu" data-comp="PCIE_1">
+                    <div class="hw-gpu-body">
+                      <div class="hw-gpu-title">ProArt GeForce RTX · GPU (PCIe 5.0 x16)</div>
+                      <div class="hw-gpu-fans">
+                        <div class="gpu-fan"></div>
+                        <div class="gpu-fan"></div>
+                        <div class="gpu-fan"></div>
+                      </div>
+                      <div class="hw-gpu-meta">VRAM GDDR7 · DisplayPort OUT ◀</div>
+                    </div>
+                  </div>
+
+                  <!-- Live Hardware Q-LEDs (top-right corner) -->
+                  <div class="hw-qleds" id="hw-qleds" data-comp="Q_LEDS">
+                    <div class="qled" data-qled="cpu" title="Q-LED CPU (červená)"><span>CPU</span></div>
+                    <div class="qled" data-qled="dram" title="Q-LED DRAM (žlutá)"><span>DRAM</span></div>
+                    <div class="qled" data-qled="vga" title="Q-LED VGA (bílá)"><span>VGA</span></div>
+                    <div class="qled" data-qled="boot" title="Q-LED BOOT (zelená)"><span>BOOT</span></div>
+                  </div>
+                </div>
+
+                <!-- External Peripherals Docked to Board Edges -->
+                <div class="peripherals-layer" id="peripherals-layer">
+                  <div class="periph-node periph-keyboard" id="periph-keyboard" title="Klikni na W nebo stiskni W na klávesnici">
+                    <div class="periph-icon">⌨️</div>
+                    <div class="periph-info">
+                      <div class="periph-title">Klávesnice</div>
+                      <button class="keycap-w" id="btn-key-w">W</button>
+                    </div>
+                  </div>
+
+                  <div class="periph-node periph-usbdrive" id="periph-usbdrive" title="Klikni pro simulaci kopírování z USB Flash/HDD na NVMe SSD (klávesa C)">
+                    <div class="periph-icon">💽</div>
+                    <div class="periph-info">
+                      <div class="periph-title">USB Flash / HDD</div>
+                      <div class="periph-sub">Zadní USB 10G/20G</div>
+                    </div>
+                  </div>
+
+                  <div class="periph-node periph-router" id="periph-router">
+                    <div class="periph-icon">🌐</div>
+                    <div class="periph-info">
+                      <div class="periph-title">Router / NAS</div>
+                      <div class="periph-sub">10GbE RJ-45</div>
+                    </div>
+                  </div>
+
+                  <div class="periph-node periph-wifi" id="periph-wifi">
+                    <div class="periph-icon">📡</div>
+                    <div class="periph-info">
+                      <div class="periph-title">Wi-Fi 7 Q-Anténa</div>
+                      <div class="periph-sub">6 GHz · 320 MHz</div>
+                    </div>
+                  </div>
+
+                  <div class="periph-node periph-headphones" id="periph-headphones">
+                    <div class="periph-icon">🎧</div>
+                    <div class="periph-info">
+                      <div class="periph-title">Sluchátka</div>
+                      <div class="periph-sub">3,5mm LINE OUT</div>
+                    </div>
+                  </div>
+
+                  <div class="periph-node periph-monitor" id="periph-monitor">
+                    <div class="periph-icon">🖥️</div>
+                    <div class="periph-info">
+                      <div class="periph-title">Monitor</div>
+                      <div class="periph-sub" id="periph-monitor-sub">DisplayPort / USB4</div>
+                    </div>
+                  </div>
+
+                  <div class="periph-node periph-psu" id="periph-psu">
+                    <div class="periph-icon">⚡</div>
+                    <div class="periph-info">
+                      <div class="periph-title">Zdroj (PSU)</div>
+                      <div class="periph-sub">1000W ATX + 12V</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Clickable Component Hotspots & Labels -->
+                <div class="hotspots-layer" id="hotspots-layer"></div>
+
+                <!-- Progressive Animated SVG Signal Traces (extends -130px left & +124px right for peripherals) -->
+                <svg class="signal-svg" id="svg-signals" viewBox="-130 0 1130 1044" preserveAspectRatio="none">
+                  <defs>
+                    <filter id="glow-strong" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="4.5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                    <filter id="glow-soft" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="2.5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <g id="signal-completed-group"></g>
+                  <g id="signal-active-group"></g>
+                  <g id="signal-particles-group"></g>
+                  <g id="signal-pulse-group"></g>
+                </svg>
+
+                <!-- Invisible 3D anchor tracked into screen-space for the upright callout bubble -->
+                <div class="callout-anchor" id="callout-anchor"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upright Screen-Space Callout Bubble (always readable even in 3D tilt!) -->
+          <div class="board-callout hidden" id="board-callout">
+            <div class="callout-step-pill" id="callout-step-pill">Krok 1/7</div>
+            <div class="callout-comp" id="callout-comp">USB 10Gbps</div>
+            <div class="callout-text" id="callout-text">Klávesnice posílá kód klávesy W</div>
+          </div>
+
+          <!-- 3D drag hint -->
+          <div class="viewport-hint-bottom" id="viewport-hint-bottom">
+            Tažením myši posouvej · Kolečkem přibližuj · Klikni na libovolnou součástku pro detail
+          </div>
+        </div>
+
+        <!-- BOTTOM PLAYBACK & STEPPER BAR -->
+        <div class="playback-bar">
+          <div class="playback-buttons">
+            <button class="pb-btn pb-primary" id="btn-play" title="Přehrát / Pozastavit (Mezerník)">▶ Přehrát</button>
+            <button class="pb-btn" id="btn-prev" title="Předchozí krok (Šipka vlevo)">⏮</button>
+            <button class="pb-btn" id="btn-next" title="Další krok (Šipka vpravo)">⏭</button>
+            <button class="pb-btn" id="btn-restart" title="Spustit od začátku (R)">↻</button>
+          </div>
+
+          <div class="stepper-wrap">
+            <span class="stepper-label" id="stepper-label" title="Kliknutím na číslo přeskočíš na konkrétní krok">Jednotlivé kroky:</span>
+            <div class="stepper-track" id="stepper-track">
+              <!-- Step dots populated dynamically -->
+            </div>
+          </div>
+
+          <div class="playback-options">
+            <div class="speed-group" title="Rychlost animace signálu">
+              <button class="spd-btn" data-speed="0.5">0.5×</button>
+              <button class="spd-btn active" data-speed="1">1×</button>
+              <button class="spd-btn" data-speed="2">2×</button>
+            </div>
+            <button class="toggle-chip" id="btn-manual-step" title="Zastavit po každém kroku pro výklad ve třídě">Krokovat ručně</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: STEP EXPLANATION, TELEMETRY, LIVE MONITOR & INSPECTOR -->
+      <aside class="sidebar-right">
+        <!-- Active Step Card -->
+        <div class="card step-card">
+          <div class="card-head">
+            <span class="step-badge" id="panel-step-badge">Krok 1 / 7</span>
+            <span class="bus-pill" id="panel-bus-pill">USB</span>
+          </div>
+          <h3 id="panel-step-title">Klávesnice posílá kód klávesy W</h3>
+          <p class="step-desc" id="panel-step-desc"></p>
+
+          <div class="telemetry-grid">
+            <div class="tele-item">
+              <span class="tele-label">Sběrnice</span>
+              <span class="tele-val" id="tele-bus">—</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Propustnost</span>
+              <span class="tele-val" id="tele-speed">—</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Odezva / Pozn.</span>
+              <span class="tele-val" id="tele-latency">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Mini-Monitor Display -->
+        <div class="card monitor-card">
+          <div class="card-head">
+            <span class="card-title">Živý výstup periferie / monitoru</span>
+            <span class="live-dot">LIVE</span>
+          </div>
+          <div class="monitor-bezel">
+            <canvas id="mini-monitor-canvas" width="296" height="126"></canvas>
+          </div>
+        </div>
+
+        <!-- Component Inspector Card -->
+        <div class="card inspector-card" id="inspector-card">
+          <div class="card-head">
+            <span class="card-title">Inspektor součástky</span>
+            <span class="manual-ref" id="insp-manual-ref">Klikni na desku</span>
+          </div>
+          <h3 id="insp-name">Procesor (Socket AM5)</h3>
+          <div class="insp-specs" id="insp-specs"></div>
+          <p class="insp-desc" id="insp-desc"></p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- REAR I/O DETAIL MODAL -->
+  <div class="modal-backdrop hidden" id="rear-io-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3>Zadní I/O panel — ASUS ProArt X870E-CREATOR WIFI</h3>
+          <span class="modal-sub">Podle manuálu str. 30–31 (1.3.1 Rear I/O connection)</span>
+        </div>
+        <button class="modal-close" id="btn-close-rear-io">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rear-io-photo-wrap">
+          <img src="assets/rear_io.webp" alt="Zadní I/O panel ASUS ProArt X870E-CREATOR WIFI" />
+        </div>
+        <div class="rear-io-ports-grid">
+          <div><strong>DP IN</strong> · Vstup DisplayPort z GPU pro USB4 monitor</div>
+          <div><strong>HDMI 2.1</strong> · Výstup 4K@60Hz z integrované grafiky</div>
+          <div><strong>Clear CMOS</strong> · Tlačítko vymazání nastavení BIOSu</div>
+          <div><strong>6× USB 10G (Teal)</strong> · Vysokorychlostní USB-A porty</div>
+          <div><strong>2× USB4® 40G (EC1/EC2)</strong> · USB-C 40 Gbps + DP 1.4 obraz</div>
+          <div><strong>USB 20G (C18)</strong> · USB-C 20 Gbps datový port</div>
+          <div><strong>10G LAN</strong> · Marvell® AQtion 10Gb Ethernet</div>
+          <div><strong>2.5G LAN</strong> · Intel® 2.5Gb Ethernet</div>
+          <div><strong>USB 2.0 + BIOS FLBK</strong> · Port a tlačítko BIOS FlashBack™</div>
+          <div><strong>Wi-Fi 7 Q-Antenna</strong> · Konektory pro 2×2 Wi-Fi 7 / BT 5.4</div>
+          <div><strong>3× Audio Jack</strong> · Pozlacené LINE IN / LINE OUT / MIC IN</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/components.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/schematic.js"></script>
+  <script src="js/monitor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
