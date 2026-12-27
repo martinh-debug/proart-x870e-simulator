@@ -137,55 +137,52 @@ window.BoardSim.renderSchematicSVG = function (svgEl) {
   svgEl.appendChild(el('text', { x: 839, y: 74, 'text-anchor': 'middle', fill: '#fde047', 'font-size': 9, 'font-family': 'Consolas, monospace' }, 'Q-LED'));
 
   // M.2_1 (CPU PCIe 5.0 x4)
-  svgEl.appendChild(el('rect', { x: 256, y: 508, width: 298, height: 54, rx: 4, fill: '#1d152b', stroke: '#c084fc', 'stroke-width': 1.6 }));
-  svgEl.appendChild(el('text', { x: 405, y: 539, 'text-anchor': 'middle', fill: '#e9d5ff', 'font-size': 11, 'font-family': 'Consolas, monospace' }, 'M.2_1 (PCIe 5.0 x4 · CPU)'));
+  svgEl.appendChild(el('rect', { x: 256, y: 528, width: 298, height: 60, rx: 4, fill: '#1d152b', stroke: '#c084fc', 'stroke-width': 1.6 }));
+  svgEl.appendChild(el('text', { x: 405, y: 562, 'text-anchor': 'middle', fill: '#e9d5ff', 'font-size': 11, 'font-family': 'Consolas, monospace' }, 'M.2_1 (PCIe 5.0 x4 · CPU)'));
 
   // PCIEX16(G5)_1
-  svgEl.appendChild(el('rect', { x: 184, y: 586, width: 350, height: 34, rx: 3, fill: '#211530', stroke: '#c084fc', 'stroke-width': 2.2 }));
-  svgEl.appendChild(el('text', { x: 359, y: 607, 'text-anchor': 'middle', fill: '#f3e8ff', 'font-size': 12, 'font-weight': '700', 'font-family': 'Consolas, monospace' }, 'PCIEX16(G5)_1 · GPU (PCIe 5.0 x16)'));
+  svgEl.appendChild(el('rect', { x: 184, y: 608, width: 350, height: 34, rx: 3, fill: '#211530', stroke: '#c084fc', 'stroke-width': 2.2 }));
+  svgEl.appendChild(el('text', { x: 359, y: 629, 'text-anchor': 'middle', fill: '#f3e8ff', 'font-size': 12, 'font-weight': '700', 'font-family': 'Consolas, monospace' }, 'PCIEX16(G5)_1 · GPU (PCIe 5.0 x16)'));
 
   // Dual AMD X870E Chipset Dies (Promontory 21 #1 & #2)
   [
-    { x: 242, y: 654, title: 'AMD X870E #1', sub: 'Prom21 Primary' },
-    { x: 642, y: 654, title: 'AMD X870E #2', sub: 'Prom21 Secondary' }
+    { x: 236, y: 676, title: 'AMD X870E #1', sub: 'Prom21 Primary' },
+    { x: 639, y: 677, title: 'AMD X870E #2', sub: 'Prom21 Secondary' }
   ].forEach(c => {
-    svgEl.appendChild(el('rect', { x: c.x, y: c.y, width: 84, height: 80, rx: 6, fill: '#241b0c', stroke: '#f59e0b', 'stroke-width': 2 }));
-    svgEl.appendChild(el('rect', { x: c.x + 22, y: c.y + 20, width: 40, height: 40, rx: 3, fill: '#0f3d2e', stroke: '#34d399', 'stroke-width': 1.2 }));
-    svgEl.appendChild(el('text', { x: c.x + 42, y: c.y - 6, 'text-anchor': 'middle', fill: '#fcd34d', 'font-size': 10, 'font-weight': '700', 'font-family': 'Consolas, monospace' }, c.title));
-    svgEl.appendChild(el('text', { x: c.x + 42, y: c.y + 94, 'text-anchor': 'middle', fill: '#f59e0b', 'font-size': 9, 'font-family': 'Consolas, monospace' }, c.sub));
+    svgEl.appendChild(el('rect', { x: c.x, y: c.y, width: 80, height: 80, rx: 6, fill: '#241b0c', stroke: '#f59e0b', 'stroke-width': 2 }));
+    svgEl.appendChild(el('rect', { x: c.x + 20, y: c.y + 20, width: 40, height: 40, rx: 3, fill: '#0f3d2e', stroke: '#34d399', 'stroke-width': 1.2 }));
+    svgEl.appendChild(el('text', { x: c.x + 40, y: c.y - 6, 'text-anchor': 'middle', fill: '#fcd34d', 'font-size': 10, 'font-weight': '700', 'font-family': 'Consolas, monospace' }, c.title));
+    svgEl.appendChild(el('text', { x: c.x + 40, y: c.y + 94, 'text-anchor': 'middle', fill: '#f59e0b', 'font-size': 9, 'font-family': 'Consolas, monospace' }, c.sub));
   });
 
   // PCIEX16(G5)_2
-  svgEl.appendChild(el('rect', { x: 184, y: 782, width: 350, height: 32, rx: 3, fill: '#171c2b', stroke: '#94a3b8', 'stroke-width': 1.5 }));
-  svgEl.appendChild(el('text', { x: 359, y: 802, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 10.5, 'font-family': 'Consolas, monospace' }, 'PCIEX16(G5)_2 (sdílí linky s M.2_2)'));
+  svgEl.appendChild(el('rect', { x: 184, y: 816, width: 350, height: 32, rx: 3, fill: '#171c2b', stroke: '#94a3b8', 'stroke-width': 1.5 }));
+  svgEl.appendChild(el('text', { x: 359, y: 836, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 10.5, 'font-family': 'Consolas, monospace' }, 'PCIEX16(G5)_2 (sdílí linky s M.2_2)'));
 
   // M.2_2, M.2_3, M.2_4
-  svgEl.appendChild(el('rect', { x: 564, y: 748, width: 262, height: 48, rx: 4, fill: '#171c2b', stroke: '#94a3b8', 'stroke-width': 1.3 }));
-  svgEl.appendChild(el('text', { x: 695, y: 776, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 10, 'font-family': 'Consolas, monospace' }, 'M.2_2 (PCIe 5.0 x4)'));
+  svgEl.appendChild(el('rect', { x: 564, y: 766, width: 262, height: 48, rx: 4, fill: '#171c2b', stroke: '#94a3b8', 'stroke-width': 1.3 }));
+  svgEl.appendChild(el('text', { x: 695, y: 794, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 10, 'font-family': 'Consolas, monospace' }, 'M.2_2 (PCIe 5.0 x4)'));
 
-  svgEl.appendChild(el('rect', { x: 172, y: 842, width: 280, height: 52, rx: 4, fill: '#1e1b12', stroke: '#f59e0b', 'stroke-width': 1.4 }));
-  svgEl.appendChild(el('text', { x: 312, y: 872, 'text-anchor': 'middle', fill: '#fde68a', 'font-size': 10, 'font-family': 'Consolas, monospace' }, 'M.2_3 (PCIe 4.0 x4 · X870E)'));
+  svgEl.appendChild(el('rect', { x: 172, y: 868, width: 280, height: 52, rx: 4, fill: '#1e1b12', stroke: '#f59e0b', 'stroke-width': 1.4 }));
+  svgEl.appendChild(el('text', { x: 312, y: 898, 'text-anchor': 'middle', fill: '#fde68a', 'font-size': 10, 'font-family': 'Consolas, monospace' }, 'M.2_3 (PCIe 4.0 x4 · X870E)'));
 
-  svgEl.appendChild(el('rect', { x: 496, y: 842, width: 336, height: 52, rx: 4, fill: '#1e1b12', stroke: '#f59e0b', 'stroke-width': 1.4 }));
-  svgEl.appendChild(el('text', { x: 664, y: 872, 'text-anchor': 'middle', fill: '#fde68a', 'font-size': 10, 'font-family': 'Consolas, monospace' }, 'M.2_4 (PCIe 4.0 x4 · X870E)'));
+  svgEl.appendChild(el('rect', { x: 496, y: 868, width: 336, height: 52, rx: 4, fill: '#1e1b12', stroke: '#f59e0b', 'stroke-width': 1.4 }));
+  svgEl.appendChild(el('text', { x: 664, y: 898, 'text-anchor': 'middle', fill: '#fde68a', 'font-size': 10, 'font-family': 'Consolas, monospace' }, 'M.2_4 (PCIe 4.0 x4 · X870E)'));
 
   // PCIEX16(G4)
   svgEl.appendChild(el('rect', { x: 184, y: 954, width: 328, height: 30, rx: 3, fill: '#171c2b', stroke: '#64748b', 'stroke-width': 1.4 }));
   svgEl.appendChild(el('text', { x: 348, y: 973, 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': 10, 'font-family': 'Consolas, monospace' }, 'PCIEX16(G4) (PCIe 4.0 x4 · X870E)'));
 
   // Super I/O & BIOS
-  svgEl.appendChild(el('rect', { x: 82, y: 716, width: 54, height: 58, rx: 4, fill: '#1d222e', stroke: '#facc15', 'stroke-width': 1.4 }));
-  svgEl.appendChild(el('text', { x: 109, y: 749, 'text-anchor': 'middle', fill: '#fef08a', 'font-size': 9, 'font-family': 'Consolas, monospace' }, 'Super I/O'));
+  svgEl.appendChild(el('rect', { x: 74, y: 738, width: 66, height: 66, rx: 4, fill: '#1d222e', stroke: '#facc15', 'stroke-width': 1.4 }));
+  svgEl.appendChild(el('text', { x: 107, y: 775, 'text-anchor': 'middle', fill: '#fef08a', 'font-size': 9.5, 'font-family': 'Consolas, monospace' }, 'Super I/O'));
 
-  svgEl.appendChild(el('rect', { x: 146, y: 756, width: 46, height: 34, rx: 3, fill: '#1d222e', stroke: '#facc15', 'stroke-width': 1.3 }));
-  svgEl.appendChild(el('text', { x: 169, y: 777, 'text-anchor': 'middle', fill: '#fef08a', 'font-size': 9, 'font-family': 'Consolas, monospace' }, 'BIOS'));
+  svgEl.appendChild(el('rect', { x: 162, y: 656, width: 34, height: 44, rx: 3, fill: '#1d222e', stroke: '#facc15', 'stroke-width': 1.3 }));
+  svgEl.appendChild(el('text', { x: 179, y: 682, 'text-anchor': 'middle', fill: '#fef08a', 'font-size': 8.5, 'font-family': 'Consolas, monospace' }, 'BIOS'));
 
   // Audio Codec Realtek ALC1220P
-  svgEl.appendChild(el('rect', { x: 74, y: 848, width: 76, height: 170, rx: 5, fill: '#0e2424', stroke: '#2dd4bf', 'stroke-width': 1.6 }));
-  svgEl.appendChild(el('text', {
-    x: 112, y: 933, 'text-anchor': 'middle', fill: '#99f6e4', 'font-size': 10, 'font-family': 'Consolas, monospace',
-    transform: 'rotate(-90 112 933)'
-  }, 'Realtek ALC1220P'));
+  svgEl.appendChild(el('rect', { x: 74, y: 872, width: 42, height: 44, rx: 5, fill: '#0e2424', stroke: '#2dd4bf', 'stroke-width': 1.6 }));
+  svgEl.appendChild(el('text', { x: 95, y: 898, 'text-anchor': 'middle', fill: '#99f6e4', 'font-size': 8.5, 'font-family': 'Consolas, monospace' }, 'ALC1220'));
 
   // CMOS Battery
   svgEl.appendChild(el('circle', { cx: 757, cy: 983, r: 36, fill: '#1f2937', stroke: '#cbd5e1', 'stroke-width': 2 }));

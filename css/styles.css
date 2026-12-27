@@ -92,8 +92,10 @@ html, body {
 .toolbar {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 12px;
   flex-wrap: wrap;
+  flex: 1;
 }
 
 .control-group {
@@ -102,12 +104,21 @@ html, body {
   gap: 6px;
 }
 
+.level-group {
+  margin-left: auto;
+}
+
 .group-label {
-  font-size: 10.5px;
+  background: linear-gradient(135deg, #d8b56c, #997434);
+  color: #0b0e14;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.9px;
+  padding: 5px 9px;
+  border-radius: 6px;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--text-muted);
-  font-weight: 600;
+  box-shadow: 0 0 12px rgba(200, 164, 93, 0.32);
+  white-space: nowrap;
 }
 
 .segmented {
@@ -166,6 +177,13 @@ html, body {
   background: rgba(0, 229, 255, 0.12);
   border-color: rgba(0, 229, 255, 0.45);
   color: #67e8f9;
+}
+
+.toggle-chip.is-speaking {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #10b981;
+  color: #6ee7b7;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
 }
 
 /* ---------------- WORKSPACE 3-COL ---------------- */
@@ -261,21 +279,14 @@ html, body {
 
 .sc-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 4px;
+  gap: 6px;
   margin-bottom: 2px;
 }
 
-.sc-num {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--gold);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
 .sc-key {
+  flex-shrink: 0;
   font-family: Consolas, monospace;
   font-size: 10px;
   padding: 1px 5px;
@@ -425,6 +436,57 @@ html, body {
 
 .viewport:active {
   cursor: grabbing;
+}
+
+/* ---------------- REAL THREE.JS WEBGL 3D VIEWPORT ---------------- */
+.three-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+}
+
+.three-viewport.hidden {
+  display: none;
+}
+
+.three-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.mode-3d #scene-camera {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.three-labels-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.three-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: rgba(8, 12, 20, 0.84);
+  border: 1px solid rgba(200, 164, 93, 0.45);
+  color: #e2e8f0;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.three-label.is-active {
+  border-color: #00e5ff;
+  color: #67e8f9;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
 }
 
 .viewport-hint-bottom {
@@ -716,9 +778,9 @@ html, body {
 .hw-gpu {
   position: absolute;
   left: 72px;
-  top: 564px;
+  top: 586px;
   width: 530px;
-  height: 76px;
+  height: 78px;
   transform-style: preserve-3d;
   transition: opacity 0.32s ease, transform 0.45s ease;
 }
@@ -924,12 +986,13 @@ html, body {
 }
 
 /* Exact peripheral anchor coordinates matching SVG -130..1000 space */
-.periph-keyboard   { left: -210px; top: 118px; }
-.periph-usbdrive   { left: -210px; top: 194px; cursor: pointer; }
-.periph-router     { left: -210px; top: 266px; }
-.periph-wifi       { left: -210px; top: 374px; }
-.periph-headphones { left: -210px; top: 444px; }
-.periph-monitor    { left: -210px; top: 572px; }
+.periph-keyboard   { left: -210px; top: 112px; }
+.periph-usbdrive   { left: -210px; top: 184px; cursor: pointer; }
+.periph-router     { left: -210px; top: 250px; }
+.periph-printer    { left: -210px; top: 316px; cursor: pointer; }
+.periph-wifi       { left: -210px; top: 384px; }
+.periph-headphones { left: -210px; top: 452px; }
+.periph-monitor    { left: -210px; top: 594px; }
 .periph-psu        { left: 928px;  top: 292px; }
 
 /* ---------------- HOTSPOTS & LABELS ---------------- */
@@ -1038,7 +1101,7 @@ html, body {
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.85;
-  animation: dashFlow 0.85s linear infinite;
+  animation: dashFlow 1.7s linear infinite;
 }
 
 @keyframes dashFlow {
@@ -1050,7 +1113,7 @@ html, body {
   stroke-width: 3;
   transform-box: fill-box;
   transform-origin: center;
-  animation: pulseRing 1.3s ease-out infinite;
+  animation: pulseRing 2.6s ease-out infinite;
 }
 
 @keyframes pulseRing {
@@ -1158,6 +1221,12 @@ html, body {
 
 .pb-primary:hover {
   background: linear-gradient(135deg, #e7c982, #bb944b);
+}
+
+.pb-stop:hover {
+  border-color: rgba(251, 113, 133, 0.7);
+  color: #fda4af;
+  background: rgba(251, 113, 133, 0.14);
 }
 
 .stepper-wrap {

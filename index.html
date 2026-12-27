@@ -43,21 +43,22 @@
           </div>
         </div>
 
-        <!-- Education Level Switcher -->
-        <div class="control-group" title="Úroveň odbornosti výkladu">
+        <!-- Quick toggles -->
+        <div class="control-group toggles-group">
+          <button class="toggle-chip active" id="btn-toggle-gpu" title="Zobrazit/skrýt osazenou grafickou kartu v PCIe 5.0 x16">GPU karta</button>
+          <button class="toggle-chip active" id="btn-toggle-labels" title="Zobrazit popisky součástek na desce">Popisky</button>
+          <button class="toggle-chip active" id="btn-toggle-voice" title="Zapnout/vypnout hlasový komentář (ElevenLabs)">🎙️ Hlas</button>
+          <button class="toggle-chip active" id="btn-toggle-sound" title="Zapnout/vypnout jemný zvuk kliknutí">🔊 Klik</button>
+          <button class="toggle-chip" id="btn-rear-io" title="Detailní fotografie zadního I/O panelu">Zadní I/O</button>
+        </div>
+
+        <!-- Education Level Switcher (far right) -->
+        <div class="control-group level-group" title="Úroveň odbornosti výkladu">
           <span class="group-label">Výklad</span>
           <div class="segmented" id="level-mode-group">
             <button class="seg-btn active" data-level="basic">Základní</button>
             <button class="seg-btn" data-level="advanced">Pokročilý</button>
           </div>
-        </div>
-
-        <!-- Quick toggles -->
-        <div class="control-group toggles-group">
-          <button class="toggle-chip active" id="btn-toggle-gpu" title="Zobrazit/skrýt osazenou grafickou kartu v PCIe 5.0 x16">GPU karta</button>
-          <button class="toggle-chip active" id="btn-toggle-labels" title="Zobrazit popisky součástek na desce">Popisky</button>
-          <button class="toggle-chip active" id="btn-toggle-sound" title="Zapnout/vypnout jemný zvuk kliknutí">🔊 Zvuk</button>
-          <button class="toggle-chip" id="btn-rear-io" title="Detailní fotografie zadního I/O panelu">Zadní I/O</button>
         </div>
       </div>
     </header>
@@ -68,7 +69,7 @@
       <aside class="sidebar-left">
         <div class="panel-header">
           <h2>Výukové scénáře</h2>
-          <span class="badge-count">8 scénářů</span>
+          <span class="badge-count">9 scénářů</span>
         </div>
 
         <div class="scenario-list" id="scenario-list">
@@ -92,6 +93,7 @@
           <div class="camera-controls">
             <button class="cam-btn" id="btn-cam-top" title="Kolmý 2D pohled shora">2D</button>
             <button class="cam-btn" id="btn-cam-iso" title="3D izometrický pohled">3D Izo</button>
+            <button class="cam-btn" id="btn-cam-detail" title="3D detail na CPU, RAM, GPU a čipsety">Detail</button>
             <button class="cam-btn" id="btn-cam-io" title="3D pohled na zadní I/O konektory">I/O bok</button>
             <button class="cam-btn" id="btn-cam-zoom-in" title="Přiblížit">+</button>
             <button class="cam-btn" id="btn-cam-zoom-out" title="Oddálit">−</button>
@@ -100,6 +102,9 @@
         </div>
 
         <div class="viewport" id="viewport">
+          <!-- Real Three.js WebGL 3D Viewport (shown in 3D mode) -->
+          <div class="three-viewport hidden" id="three-viewport"></div>
+
           <div class="scene-camera" id="scene-camera">
             <div class="board-pivot" id="board-pivot">
               <div class="board-plane" id="board-plane">
@@ -183,6 +188,14 @@
                     <div class="periph-info">
                       <div class="periph-title">Router / NAS</div>
                       <div class="periph-sub">10GbE RJ-45</div>
+                    </div>
+                  </div>
+
+                  <div class="periph-node periph-printer" id="periph-printer" title="Klikni pro simulaci tisku na USB tiskárnu (klávesa T)">
+                    <div class="periph-icon">🖨️</div>
+                    <div class="periph-info">
+                      <div class="periph-title">Tiskárna</div>
+                      <div class="periph-sub">USB 2.0 (port 28)</div>
                     </div>
                   </div>
 
@@ -271,6 +284,7 @@
           <div class="playback-buttons">
             <button class="pb-btn pb-primary" id="btn-play" title="Přehrát / Pozastavit (Mezerník)">▶ Přehrát</button>
             <button class="pb-btn" id="btn-prev" title="Předchozí krok (Šipka vlevo)">⏮</button>
+            <button class="pb-btn pb-stop" id="btn-stop" title="Stop — zastaví výklad a vrátí simulátor do výchozího stavu">⏹</button>
             <button class="pb-btn" id="btn-next" title="Další krok (Šipka vpravo)">⏭</button>
             <button class="pb-btn" id="btn-restart" title="Spustit od začátku (R)">↻</button>
           </div>
@@ -378,8 +392,12 @@
 
   <script src="js/components.js"></script>
   <script src="js/scenarios.js"></script>
+  <script src="js/audio-manifest.js"></script>
   <script src="js/schematic.js"></script>
   <script src="js/monitor.js"></script>
+  <script src="js/lib/three.min.js"></script>
+  <script src="js/board-textures.js"></script>
+  <script src="js/scene3d.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'control',
         callout: 'Stisk tlačítka Power na skříni (F_PANEL → Super I/O)',
         telemetry: { bus: 'PWR_BTN → Super I/O', speed: 'Spínací impuls 3,3V', latency: 'Start sekvence' },
-        path: [[832, 1011], [520, 1011], [109, 1011], [109, 746]],
+        path: [[832, 1011], [520, 1011], [107, 1011], [107, 771]],
         basic: 'Zmáčkl jsi zapínací tlačítko na skříni. Signál přijde na piny F_PANEL v pravém dolním rohu a putuje k řídicímu čipu Super I/O, který hlídá zapínání počítače (napájený z pohotovostní větve).',
         advanced: 'Krátké spojení pinů PWR_BTN uzemní signál na čipu Nuvoton Super I/O (napájeném z +5VSB). Ten ověří stav ochranných obvodů a pošle požadavek čipsetu i zdroji na přechod ze stavu ACPI S5 do S0.'
       },
@@ -38,7 +38,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'power',
         callout: 'Sepnutí zdroje (24-pin ATX + 2× 8-pin CPU_12V)',
         telemetry: { bus: 'ATX 24-pin + EPS 12V', speed: '+12V / +5V / +3,3V', latency: '~100–300 ms (PWR_OK)' },
-        path: [[109, 746], [560, 746], [560, 324], [845, 324], [945, 324], [945, 34], [257, 34]],
+        path: [[107, 771], [560, 771], [560, 324], [845, 324], [945, 324], [945, 34], [257, 34]],
         basic: 'Čip Super I/O dá zdroji povel k zapnutí. Zdroj spustí plný výkon a pošle elektřinu do hlavního 24pinového konektoru ATX a do dvou horních 8pinových konektorů pro procesor.',
         advanced: 'Signál PSON# na 24pinovém ATX konektoru klesne na LOW, zdroj rozběhne hlavní měniče (+12V, +5V, +3.3V) a po stabilizaci napětí vrátí desce signál Power OK (PWR_OK). Silnoproudé +12V proudí do CPU_12V_1 a CPU_12V_2.'
       },
@@ -58,7 +58,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'control',
         callout: 'Procesor načítá startovací program z UEFI BIOS ROM',
         telemetry: { bus: 'SPI Flash (256 Mb)', speed: 'UEFI AMI BIOS / AGESA', latency: '~0,5–2 s' },
-        path: [[170, 774], [284, 774], [284, 694], [355, 694], [355, 468], [494, 468], [494, 317]],
+        path: [[179, 678], [218, 678], [218, 716], [276, 716], [355, 716], [355, 468], [494, 468], [494, 317]],
         basic: 'Probuzený procesor ještě nezná Windows — nejdříve si z malého čipu UEFI BIOS přečte základní instrukce, jak otestovat součástky (proces POST).',
         advanced: 'Bezpečnostní procesor AMD PSP (Platform Security Processor) v CPU ověří integritu kódu ze 256Mb SPI Flash paměti a spustí AGESA inicializaci platformy AM5.'
       },
@@ -92,7 +92,7 @@ window.BoardSim.SCENARIOS = [
         qled: 'vga',
         callout: 'Q-LED 3/4 [BÍLÁ]: Inicializace GPU → Obraz na monitoru!',
         telemetry: { bus: 'POST Fáze 3: VGA', speed: 'Q-LED VGA = Bílá', latency: 'PCIe Link Training' },
-        path: [[494, 317], [360, 482], [360, 603], [55, 603], [-90, 603]],
+        path: [[494, 317], [360, 482], [360, 625], [55, 625], [-90, 625]],
         basic: 'Svítí bílá kontrolka VGA. Deska probudí grafickou kartu v horním PCIe slotu a na monitoru se poprvé objeví logo ASUS ProArt!',
         advanced: 'Q-LED VGA (white): Proběhne PCIe 5.0 x16 Link Training, inicializace Video BIOSu (GOP) grafické karty a aktivace výstupu DisplayPort.'
       },
@@ -103,7 +103,7 @@ window.BoardSim.SCENARIOS = [
         qled: 'boot',
         callout: 'Q-LED 4/4 [ZELENÁ]: Nalezen NVMe disk → Start Windows!',
         telemetry: { bus: 'POST Fáze 4: BOOT', speed: 'Q-LED BOOT = Zelená', latency: 'Předání řízení OS' },
-        path: [[406, 536], [494, 470], [494, 317], [724, 307]],
+        path: [[406, 559], [494, 482], [494, 317], [724, 307]],
         basic: 'Zelená kontrolka BOOT potvrdí, že deska našla NVMe SSD disk s operačním systémem. Windows se začnou načítat z disku M.2_1 do paměti RAM a všechny Q-LED zhasnou!',
         advanced: 'Q-LED BOOT (yellow-green): UEFI Boot Manager najde EFI systémový oddíl na NVMe M.2_1, spustí Windows Boot Manager (bootmgfw.efi) a zavede jádro operačního systému do DDR5 RAM.'
       }
@@ -115,7 +115,7 @@ window.BoardSim.SCENARIOS = [
     number: 2,
     hotkey: 'W',
     title: 'Stisk klávesy W → Pohyb ve hře',
-    shortTitle: 'Klávesa W → Monitor',
+    shortTitle: 'Zmáčknutí klávesy W → Monitor',
     icon: '⌨️',
     category: 'Hraní & Odezva',
     triggerLabel: 'Stiskni W (nebo Přehrát)',
@@ -140,7 +140,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'usb',
         callout: 'USB řadič v čipsetu X870E zpracuje vstup',
         telemetry: { bus: 'Interní USB trasa → xHCI', speed: '10 Gbps port', latency: '< 0,1 ms' },
-        path: [[68, 170], [148, 170], [148, 694], [284, 694]],
+        path: [[68, 170], [148, 170], [148, 716], [276, 716]],
         basic: 'Signál putuje po měděných cestičkách na desce do čipsetu AMD X870E. Ten funguje jako dopravní uzel pro USB porty, zprávu od klávesnice přečte a připraví ji k předání procesoru.',
         advanced: 'Diferenciální pár USB signálu přichází do xHCI řadiče integrovaného v primárním čipu AMD X870E (Promontory 21 #1). Řadič uloží HID report přes DMA do paměťového bufferu a vygeneruje MSI-X přerušení směrem k CPU.'
       },
@@ -150,7 +150,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'chipset',
         callout: 'Čipset hlásí událost procesoru (AM5)',
         telemetry: { bus: 'PCIe 4.0 x4 Uplink', speed: '7,88 GB/s', latency: '~0,5 µs' },
-        path: [[284, 694], [350, 694], [350, 468], [460, 468], [460, 317], [494, 317]],
+        path: [[276, 716], [350, 716], [350, 468], [460, 468], [460, 317], [494, 317]],
         basic: 'Čipset pošle informaci vysokorychlostní sběrnicí nahoru do procesoru AMD Ryzen. Procesor okamžitě přeruší méně důležitou práci a předá stisk klávesy W operačnímu systému a běžící hře.',
         advanced: 'Přes přímý čipsetový uplink PCIe 4.0 x4 dorazí přerušení do jádra CPU. Jádro spustí obsluhu přerušení (ISR) USB ovladače, operační systém Windows doručí událost WM_KEYDOWN herní smyčce (game loop).'
       },
@@ -170,7 +170,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'pcie5',
         callout: 'Přenos příkazů do GPU přes PCIe 5.0 x16',
         telemetry: { bus: 'PCIe 5.0 x16 (CPU → GPU)', speed: '64 GB/s (jednosměrně)', latency: '~1 µs' },
-        path: [[494, 317], [494, 482], [360, 482], [360, 603]],
+        path: [[494, 317], [494, 482], [360, 482], [360, 625]],
         basic: 'Procesor posílá po nejširší datové dálnici na desce (PCIe 5.0 x16) balík příkazů do grafické karty: „Posuň kameru o krok vpřed a nakresli nový snímek scény!“',
         advanced: '16 přímých linek PCIe 5.0 z procesoru přenáší vykreslovací příkazy (draw calls) a uniform buffery s novou maticí kamery do grafické karty osazené ve slotu PCIEX16(G5)_1.'
       },
@@ -180,7 +180,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'pcie5',
         callout: 'GPU počítá 3D scénu, stíny a nový snímek',
         telemetry: { bus: 'GPU VRAM + Shadery', speed: '> 700 GB/s (interní VRAM)', latency: '~4–8 ms / snímek' },
-        path: [[360, 603], [520, 603], [220, 603], [360, 603]],
+        path: [[360, 625], [520, 625], [220, 625], [360, 625]],
         basic: 'Data jsou teď uvnitř grafické karty! Tisíce jejích výpočetních jader paralelně přepočítají polohu všech 3D objektů, textury, světla a stíny a složí z nich kompletní nový obrázek (miliony pixelů).',
         advanced: 'Grafická pipeline (Vertex Shader → Rasterizer → Fragment/Pixel Shader + Ray Tracing) zpracuje geometrii scény v lokální paměti GDDR VRAM a vykreslí finální matici pixelů (např. 2560×1440) do zadního snímkového bufferu (Back Buffer).'
       },
@@ -191,7 +191,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'video',
         callout: 'Obraz letí přes DisplayPort do monitoru → Pohyb!',
         telemetry: { bus: 'DisplayPort 1.4 / 2.1', speed: '32,4–80 Gbps', latency: '~1–4 ms (scanout)' },
-        path: [[360, 603], [160, 603], [55, 603], [-90, 603]],
+        path: [[360, 625], [160, 625], [55, 625], [-90, 625]],
         basic: 'Hotový snímek opouští grafickou kartu přes DisplayPort kabel přímo do monitoru. Monitor rozsvítí pixely podle nových barev a ty vidíš, jak se tvoje postava pohnula dopředu — celé to trvalo zlomek sekundy!',
         advanced: 'Display Engine grafické karty provede swap bufferů (V-Sync / VRR), zakóduje obraz do vysokorychlostních paketů DisplayPort a odešle je na výstupní konektor karty. Řadič panelu (T-CON) v monitoru překreslí pixely — celková odezva „click-to-photon“ činí cca 10–20 ms.'
       }
@@ -227,7 +227,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'pcie5',
         callout: 'Přímá dálnice PCIe 5.0 x4 (CPU → M.2_1)',
         telemetry: { bus: 'PCIe 5.0 x4 (přímé linky)', speed: 'až 14,5 GB/s', latency: '~15 µs' },
-        path: [[494, 317], [494, 470], [406, 470], [406, 536]],
+        path: [[494, 317], [494, 482], [406, 482], [406, 559]],
         basic: 'Data letí z paměti a procesoru rovnou do slotu M.2_1 pod chladičem M.2 Q-Release. Nemusí obcházet čipset, takže rychlost přenosu je extrémní (přes 10 GB za sekundu!).',
         advanced: 'Slot M.2_1 je na desce ProArt X870E připojen přímo na 4 linky PCIe 5.0 z procesoru Ryzen 9000/7000. Řadič NVMe SSD si pomocí DMA (Direct Memory Access) sám přetahuje data z DDR5 přes CPU I/O Die bez zatížení jader.'
       },
@@ -237,7 +237,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'pcie5',
         callout: 'Řadič SSD ukládá data do NAND paměti',
         telemetry: { bus: 'NVMe 2.0 + SLC Cache', speed: '12 800 MB/s zápis', latency: '~25 µs' },
-        path: [[406, 536], [530, 536], [285, 536], [406, 536]],
+        path: [[406, 559], [530, 559], [285, 559], [406, 559]],
         basic: 'Řadič uvnitř SSD disku nejdříve uloží data do rychlé vyrovnávací paměti a pak je trvale zapíše do buněk flash paměti (NAND). Masivní chladič odvádí teplo, které při tom vzniká.',
         advanced: 'NVMe řadič vypočítá opravné kódy (LDPC ECC), rozloží bloky rovnoměrně kvůli opotřebení (wear leveling) přes více kanálů do 3D TLC NAND čipů (nejdříve v rychlém pSLC režimu) a potvrdí dokončení v Completion Queue.'
       },
@@ -247,7 +247,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'chipset',
         callout: 'Čipset přeposílá signál aktivity disku',
         telemetry: { bus: 'PCIe 4.0 x4 → X870E #1 → #2', speed: 'Řídicí signál', latency: '< 1 ms' },
-        path: [[406, 536], [350, 536], [350, 694], [284, 694], [683, 694]],
+        path: [[406, 559], [350, 559], [350, 716], [276, 716], [679, 717]],
         basic: 'Poznámka k architektuře: kdyby byl SSD ve spodním slotu M.2_3 nebo M.2_4, šla by všechna data přes tyto dva čipy X870E. Teď tudy projde alespoň signál o aktivitě úložiště směrem k přednímu panelu.',
         advanced: 'Čipset AMD X870E (řetězec Prom21 #1 → Prom21 #2) obsluhuje spodní sloty M.2_3, M.2_4, porty SATA6G_1–4 a také generuje signál aktivity úložiště pro LED indikátor na skříni.'
       },
@@ -257,7 +257,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'control',
         callout: 'Bliknutí diody aktivity disku (+HDD_LED-) na skříni',
         telemetry: { bus: 'F_PANEL (+HDD_LED-)', speed: 'Stavový signál 3,3V', latency: 'Okamžitá indikace' },
-        path: [[683, 694], [832, 694], [832, 1011]],
+        path: [[679, 717], [832, 717], [832, 1011]],
         basic: 'Signál dorazí do konektoru F_PANEL v pravém dolním rohu desky a rozbliká malou diodu na přední straně skříně. Soubor je bezpečně uložen na disku!',
         advanced: 'Výstup +HDD_LED- na 10-1pinovém konektoru F_PANEL spíná indikační LED na čelním panelu skříně a systém potvrdí aplikaci úspěšný flush souboru na trvalé úložiště.'
       }
@@ -294,7 +294,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'network',
         callout: 'Síťový řadič předává pakety čipsetu X870E',
         telemetry: { bus: 'PCIe 3.0/4.0 (NIC → X870E)', speed: '10 Gbps plný duplex', latency: '~2 µs' },
-        path: [[73, 284], [160, 284], [160, 694], [284, 694]],
+        path: [[73, 284], [156, 284], [156, 716], [276, 716]],
         basic: 'Síťová karta převede elektrické impulsy z kabelu na digitální pakety a pošle je po desce do čipsetu AMD X870E.',
         advanced: 'Řadič Marvell AQtion je napojen na PCIe linky primárního čipu AMD X870E. Provádí hardwarové odlehčení kontrolních součtů (TCP/UDP Checksum Offload & RSS) a směřuje datové pakety přes čipset nahoru k CPU.'
       },
@@ -304,7 +304,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'chipset',
         callout: 'Uplink do CPU: rozbalení TCP/IP paketu',
         telemetry: { bus: 'PCIe 4.0 x4 Uplink', speed: '7,88 GB/s', latency: '~1 µs' },
-        path: [[284, 694], [355, 694], [355, 465], [494, 465], [494, 317]],
+        path: [[276, 716], [355, 716], [355, 465], [494, 465], [494, 317]],
         basic: 'Pakety procházejí hlavní linkou z čipsetu do procesoru. Operační systém ověří, kterému programu data patří (např. hra, prohlížeč nebo stahování videa).',
         advanced: 'Síťový řadič vyvolá přerušení MSI-X. Jádro operačního systému v CPU zpracuje hlavičky IPv4/IPv6 a TCP/UDP v síťovém zásobníku a přiřadí payload příslušnému socketu aplikace.'
       },
@@ -325,7 +325,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'video',
         callout: 'Aktualizace obrazu na monitoru (stav hry / stahování)',
         telemetry: { bus: 'PCIe 5.0 x16 → DisplayPort', speed: '64 GB/s + DP', latency: '~5 ms' },
-        path: [[724, 307], [494, 317], [494, 482], [360, 482], [360, 603], [55, 603], [-90, 603]],
+        path: [[724, 307], [494, 317], [494, 482], [360, 482], [360, 625], [55, 625], [-90, 625]],
         basic: 'Procesor předá aktualizovaný stav grafické kartě a ta na monitoru zobrazí pohyb ostatních hráčů nebo rychlost stahování přes 10Gb síť.',
         advanced: 'Herní/síťová aplikace aktualizuje scénu nebo uživatelské rozhraní, odešle nový render frame přes PCIe 5.0 x16 do GPU a výstup DisplayPort vykreslí aktualizovaná data na monitor.'
       }
@@ -361,7 +361,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'chipset',
         callout: 'Digitální audio putuje do čipsetu X870E',
         telemetry: { bus: 'PCIe 4.0 x4 → HD Audio', speed: 'Digitální PCM tok', latency: '< 0,5 ms' },
-        path: [[494, 317], [460, 468], [350, 468], [350, 694], [284, 694]],
+        path: [[494, 317], [460, 468], [350, 468], [350, 716], [276, 716]],
         basic: 'Digitální zvuková data sjedou z procesoru hlavní sběrnicí do čipsetu AMD X870E, který řídí zvukovou sběrnici na základní desce.',
         advanced: 'Řadič HD Audio (Azalia) v čipsetu X870E si přes izochronní DMA přenosy průběžně načítá PCM rámce z RAM, aby nedošlo k výpadkům zvuku (buffer underrun).'
       },
@@ -371,7 +371,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'audio',
         callout: 'Realtek ALC1220P (DAC): převod z 0/1 na analogový zvuk',
         telemetry: { bus: 'HD Audio → DAC 120 dB SNR', speed: 'Zlaté audio kondenzátory', latency: 'Izolovaná vrstva PCB' },
-        path: [[284, 694], [200, 694], [200, 933], [112, 933]],
+        path: [[276, 716], [200, 716], [200, 894], [95, 894]],
         basic: 'Zvukový čip Realtek ALC1220P v levém spodním rohu převede digitální čísla (0 a 1) na plynulou analogovou elektrickou vlnu. Je oddělený speciální čárou na PCB, aby zvuk nešuměl.',
         advanced: 'V odstíněné audio zóně (Audio Shielding) provede převodník DAC v kodeku ALC1220P digitálně-analogovou konverzi (120 dB SNR). Interní sluchátkový zesilovač upraví zisk podle změřené impedance sluchátek a filtrační kondenzátory vyhladí signál.'
       },
@@ -382,7 +382,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'audio',
         callout: 'Analogový signál vede do LINE OUT → Sluchátka!',
         telemetry: { bus: '3,5mm Jack (LINE OUT)', speed: 'Analogový stereo signál', latency: 'Rychlost elektřiny' },
-        path: [[112, 933], [88, 933], [88, 458], [62, 458], [-90, 458]],
+        path: [[95, 894], [62, 894], [62, 458], [-90, 458]],
         basic: 'Zesílená analogová vlna putuje izolovanou trasou po levém okraji desky do pozlaceného 3,5mm konektoru LINE OUT a kabelem rozkmitá měniče ve tvých sluchátkách!',
         advanced: 'Analogové cesty levého a pravého kanálu vedou po oddělených vrstvách PCB podél levého okraje až k zadnímu pozlacenému jacku LINE OUT (s obvodem de-pop proti lupání při zapojení).'
       }
@@ -408,7 +408,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'video',
         callout: 'GPU posílá obraz kabelem zpět do zadního DP IN',
         telemetry: { bus: 'GPU → Externí DP kabel → DP IN', speed: 'DisplayPort 1.4 (32,4 Gbps)', latency: 'Přímý passthrough' },
-        path: [[360, 603], [50, 603], [-32, 603], [-32, 58], [65, 58]],
+        path: [[360, 625], [50, 625], [-32, 625], [-32, 58], [65, 58]],
         basic: 'Tato deska má speciální trik pro tvůrce! Krátký DisplayPort kabel z balení spojí výstup tvé výkonné grafické karty se VSTUPEM „DP IN“ nahoře na zadním panelu základní desky.',
         advanced: 'Dedikovaná GPU v PCIEX16(G5)_1 vyvede nativní DisplayPort 1.4 signál do zadního konektoru DP IN (#1 v manuálu str. 30 & 47). Díky tomu může výkon dedikované GPU proudit přes integrovaný USB4 port desky.'
       },
@@ -476,7 +476,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'chipset',
         callout: 'Modul MT7927 posílá data do čipsetu X870E',
         telemetry: { bus: 'PCIe (Wi-Fi) / USB 2.0 (BT)', speed: 'Přenos do Prom21 #1', latency: '~10 µs' },
-        path: [[121, 413], [190, 413], [190, 694], [284, 694]],
+        path: [[121, 413], [210, 413], [210, 716], [276, 716]],
         basic: 'Bezdrátový modul převede rádiový signál na digitální data a pošle je po základní desce do čipsetu AMD X870E.',
         advanced: 'Konektor M.2 (Key E) vede PCIe linku (pro Wi-Fi 7 MAC/PHY) a USB 2.0 linku (pro Bluetooth 5.4 řadič) do primárního čipu AMD X870E (Promontory 21).'
       },
@@ -486,7 +486,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'chipset',
         callout: 'Čipset předává síťová data nahoru do CPU',
         telemetry: { bus: 'PCIe 4.0 x4 Uplink', speed: '7,88 GB/s', latency: '~1 µs' },
-        path: [[284, 694], [355, 694], [355, 468], [494, 468], [494, 317]],
+        path: [[276, 716], [355, 716], [355, 468], [494, 468], [494, 317]],
         basic: 'Čipset X870E zabalí přijaté pakety a pošle je vysokorychlostní linkou k procesoru, který je zpracuje pro webový prohlížeč, stream nebo online hru.',
         advanced: 'Přes PCIe 4.0 x4 uplink jsou data směrována do CPU I/O Die. Ovladač bezdrátové sítě vyhodnotí prioritu paketů (QoS / CreationFirst) a předá je jádru OS.'
       },
@@ -508,7 +508,7 @@ window.BoardSim.SCENARIOS = [
     number: 8,
     hotkey: 'C',
     title: 'USB Flash / HDD → Kopírování na NVMe SSD',
-    shortTitle: 'USB Flash/HDD → NVMe',
+    shortTitle: 'Připojení USB Flash/HDD → NVMe',
     icon: '💽',
     category: 'Externí úložiště → SSD',
     triggerLabel: 'Kopírovat z USB (C)',
@@ -533,7 +533,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'usb',
         callout: 'USB řadič v čipsetu X870E přijímá data z externího disku',
         telemetry: { bus: 'Zadní USB → xHCI (Prom21 #1)', speed: '10–20 Gbps', latency: 'Převod USB → PCIe' },
-        path: [[68, 220], [148, 220], [148, 694], [284, 694]],
+        path: [[68, 220], [148, 220], [148, 716], [276, 716]],
         basic: 'Data z externího USB disku putují po měděných cestičkách na desce do čipsetu AMD X870E. Vestavěný USB řadič rozbalí USB pakety a nachystá je pro předání dál do systému.',
         advanced: 'Vysokorychlostní diferenciální páry (SSTX/SSRX) přivádějí datový tok do integrovaného řadiče xHCI v primárním čipu AMD X870E (Promontory 21 #1), který převádí USB bulk/stream pakety na PCIe transakce (TLP).'
       },
@@ -543,7 +543,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'chipset',
         callout: 'Čipset posílá data nahoru do CPU (PCIe 4.0 x4 uplink)',
         telemetry: { bus: 'PCIe 4.0 x4 Uplink', speed: '7,88 GB/s', latency: '~1 µs' },
-        path: [[284, 694], [350, 694], [350, 468], [460, 468], [460, 317], [494, 317]],
+        path: [[276, 716], [350, 716], [350, 468], [460, 468], [460, 317], [494, 317]],
         basic: 'Čipset přepošle načtené části souboru hlavní dálnicí k procesoru. Procesor (Windows) zkontroluje souborový systém, ověří volné místo na cílovém NVMe disku a řídí celé kopírování.',
         advanced: 'Data procházejí čipsetovým uplinkem PCIe 4.0 x4 do CPU I/O Die. Ovladač souborového systému (NTFS/exFAT) řídí kopírovací operaci, mapuje logické sektory a plánuje zápis do fronty cílového NVMe disku.'
       },
@@ -563,7 +563,7 @@ window.BoardSim.SCENARIOS = [
         bus: 'pcie5',
         callout: 'Trvalý zápis do interního NVMe SSD (M.2_1 · PCIe 5.0 x4)',
         telemetry: { bus: 'PCIe 5.0 x4 (přímé linky z CPU)', speed: 'až 14,5 GB/s (limitováno USB)', latency: '~20 µs zápis' },
-        path: [[494, 317], [494, 470], [406, 470], [406, 536], [530, 536], [285, 536], [406, 536]],
+        path: [[494, 317], [494, 482], [406, 482], [406, 559], [530, 559], [285, 559], [406, 559]],
         basic: 'Data letí z RAM přes procesor po přímé dálnici PCIe 5.0 x4 do interního NVMe SSD ve slotu M.2_1. Řadič SSD je zapíše do buněk flash paměti (NAND), kde zůstanou uložena i po vypnutí PC.',
         advanced: 'Řadič NVMe 2.0 v přímém CPU slotu M.2_1 si přes DMA načítá bloky z DDR5 Page Cache, vypočítá korekční kódy LDPC ECC a ukládá data přes více kanálů do 3D TLC NAND (nejdříve do rychlé pSLC cache).'
       },
@@ -573,9 +573,86 @@ window.BoardSim.SCENARIOS = [
         bus: 'control',
         callout: 'Dokončení kopírování + bliknutí HDD LED na skříni',
         telemetry: { bus: 'F_PANEL (+HDD_LED-)', speed: 'Zápis ověřen a uzavřen', latency: 'Soubor trvale uložen' },
-        path: [[406, 536], [350, 536], [350, 694], [683, 694], [832, 694], [832, 1011]],
+        path: [[406, 559], [350, 559], [350, 716], [679, 717], [832, 717], [832, 1011]],
         basic: 'Interní NVMe SSD hlásí, že všechny bloky jsou bezpečně zapsané. Čipset rozbliká kontrolku aktivity disku na předním panelu skříně (F_PANEL) a externí USB disk lze teď bezpečně odebrat!',
         advanced: 'NVMe SSD zapíše potvrzení do Completion Queue, operační systém zapíše aktualizovanou tabulku souborů (MFT flush), uvolní Page Cache v RAM a čipset X870E signalizuje aktivitu úložiště na pinu +HDD_LED-.'
+      }
+    ]
+  },
+
+  {
+    id: 'usb_print',
+    number: 9,
+    hotkey: 'T',
+    title: 'Zpracování dat pro tisk → Tiskárna přes USB',
+    shortTitle: 'Tisk dokumentu → USB tiskárna',
+    icon: '🖨️',
+    category: 'Tisk a periferie',
+    triggerLabel: 'Vytisknout dokument (T)',
+    monitorMode: 'print',
+    peripherals: ['printer'],
+    summary: 'Načtení uloženého dokumentu z interního NVMe SSD do DDR5 RAM, převod v CPU (ovladač tiskárny) a odeslání tiskové úlohy přes čipset a USB 2.0 na tiskárnu.',
+    steps: [
+      {
+        id: 't1',
+        component: 'M2_1',
+        bus: 'pcie5',
+        callout: 'Načtení uloženého dokumentu z NVMe SSD (M.2_1 → RAM)',
+        telemetry: { bus: 'PCIe 5.0 x4 (M.2_1 → CPU → RAM)', speed: 'až 14,5 GB/s', latency: '~20 µs čtení' },
+        path: [[406, 559], [406, 482], [494, 482], [494, 317], [620, 317], [724, 307]],
+        basic: 'Nejdříve je potřeba otevřít uložený dokument z disku. Rychlý NVMe SSD disk ve slotu M.2_1 přečte soubor z trvalé paměti a pošle ho přímou linkou PCIe 5.0 přes procesor do operační paměti DDR5 RAM.',
+        advanced: 'Aplikace požádá operační systém o otevření souboru. Řadič NVMe SSD ve slotu M.2_1 (4 přímé linky PCIe 5.0 z CPU) načte bloky z 3D NAND a pomocí DMA je zapíše přímo do operační paměti DDR5 RAM.'
+      },
+      {
+        id: 't2',
+        component: 'RAM',
+        bus: 'memory',
+        callout: 'Dokument v DDR5 RAM vstupuje do tiskové fronty (Spooler)',
+        telemetry: { bus: 'DDR5 RAM (Print Spooler)', speed: '~96 GB/s', latency: 'Tisková fronta OS' },
+        path: [[724, 307], [724, 230], [724, 385], [724, 307]],
+        basic: 'Klikl jsi na „Tisk“. Načtený text, písma i obrázky dokumentu jsou teď v operační paměti DDR5 RAM. Operační systém je vloží do tiskové fronty, abys mohl hned dál pracovat, zatímco se stránka chystá k tisku.',
+        advanced: 'Aplikace předá vykreslovací příkazy tiskovému subsystému Windows (Print Spooler). Dokument je uložen do dočasného bufferu (EMF/XPS) v paměti DDR5 RAM pro následné zpracování ovladačem tiskárny.'
+      },
+      {
+        id: 't3',
+        component: 'CPU',
+        bus: 'memory',
+        callout: 'CPU + ovladač převádějí stránku na tiskové body (RGB → CMYK)',
+        telemetry: { bus: 'CPU ↔ DDR5 (Rasterizace RIP)', speed: '600–1200 DPI · CMYK', latency: '~50–200 ms / str.' },
+        path: [[724, 307], [610, 307], [494, 317]],
+        basic: 'Procesor pomocí ovladače tiskárny přeloží dokument do jazyka, kterému tiskárna rozumí — rozpočítá ho na miliony jemných barevných bodů (CMYK) a zkomprimuje data k odeslání.',
+        advanced: 'Jádra procesoru provedou rasterizaci (RIP) dokumentu do tiskového jazyka (PCL, PostScript nebo PDF/raster), převedou barvy z monitorového RGB do tiskového CMYK a připraví datové bloky v RAM.'
+      },
+      {
+        id: 't4',
+        component: 'X870E_1',
+        bus: 'chipset',
+        callout: 'Tisková data putují z CPU do čipsetu AMD X870E',
+        telemetry: { bus: 'PCIe 4.0 x4 Uplink → X870E', speed: '7,88 GB/s', latency: '~1 µs' },
+        path: [[494, 317], [460, 468], [350, 468], [350, 716], [276, 716]],
+        basic: 'Hotová tisková data sjedou z procesoru hlavní sběrnicí dolů do čipsetu AMD X870E, který na základní desce spravuje zadní USB porty.',
+        advanced: 'Zpracovaná tisková data přecházejí přes čipsetový uplink PCIe 4.0 x4 do primárního čipu AMD X870E (Promontory 21 #1), kde je přes DMA přebírá vestavěný hostitelský USB řadič xHCI.'
+      },
+      {
+        id: 't5',
+        component: 'USB_REAR',
+        bus: 'usb',
+        callout: 'USB řadič posílá pakety na zadní USB 2.0 port (port 28)',
+        telemetry: { bus: 'USB 2.0 High-Speed (Bulk)', speed: '480 Mb/s (s kontrolou CRC)', latency: 'Bezchybný přenos' },
+        path: [[276, 716], [156, 716], [156, 354], [73, 354]],
+        basic: 'USB řadič v čipsetu zabalí tiskovou stránku do malých USB paketů s kontrolou chyb (aby se cestou neztratil ani jediný bod) a pošle je po desce na zadní USB 2.0 konektor.',
+        advanced: 'Řadič xHCI odešle data režimem USB Bulk Transfer (třída USB Printer Class, 480 Mb/s) s kontrolním součtem CRC a potvrzováním každého paketu (ACK) na zadní port USB 2.0 (port 28).'
+      },
+      {
+        id: 't6',
+        component: 'USB_REAR',
+        peripheral: 'printer',
+        bus: 'usb',
+        callout: 'Tiskárna přijímá data a tiskne hotovou stránku na papír!',
+        telemetry: { bus: 'USB kabel → Tiskárna', speed: 'Tisk + potvrzení stavu', latency: 'Stránka vytištěna' },
+        path: [[73, 354], [18, 354], [-90, 344]],
+        basic: 'Data dorazí USB kabelem do paměti tiskárny. Tiskárna podá list papíru, přenese na něj toner nebo inkoust podle vypočítaných bodů a vyjede hotová vytištěná stránka!',
+        advanced: 'Řadič tiskárny přijme USB pakety do lokální vyrovnávací paměti, řídí krokové motory posuvu papíru a laserovou jednotku či tiskovou hlavu (CMYK). Po dokončení odešle přes USB zpět stavový paket o dokončení úlohy.'
       }
     ]
   }

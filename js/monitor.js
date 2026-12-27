@@ -38,8 +38,15 @@ window.BoardSim.MiniMonitor = class MiniMonitor {
     this.targetZ += 1.0;
   }
 
-  reset() {
+  reset(full = false) {
     this.lastTriggeredStep = -1;
+    if (full) {
+      this.playerZ = 0;
+      this.targetZ = 0;
+      this.stepIndex = 0;
+      this.stepProgress = 0;
+      this.active = false;
+    }
   }
 
   render(dt) {
@@ -63,6 +70,7 @@ window.BoardSim.MiniMonitor = class MiniMonitor {
     else if (this.mode === 'usb4') this._drawUSB4(ctx, w, h);
     else if (this.mode === 'wifi') this._drawWiFi(ctx, w, h);
     else if (this.mode === 'usb_copy') this._drawUSBCopy(ctx, w, h);
+    else if (this.mode === 'print') this._drawPrint(ctx, w, h);
 
     // Subtle CRT/monitor scanline sheen
     ctx.fillStyle = 'rgba(255,255,255,0.025)';
@@ -318,5 +326,61 @@ window.BoardSim.MiniMonitor = class MiniMonitor {
     ctx.fillStyle = '#e2e8f0';
     const spd = this.stepIndex >= 1 && this.stepIndex <= 4 ? (940 + Math.sin(this.t * 7) * 35).toFixed(0) : '0';
     ctx.fillText(`Projekt_4K.mp4 · ${spd} MB/s · ${Math.round(pct * 100)}%`, 10, h - 10);
+  }
+
+  _drawPrint(ctx, w, h) {
+    const pct = Math.min(1, (this.stepIndex + this.stepProgress) / Math.max(1, this.totalSteps));
+    ctx.font = '700 10.5px Consolas, monospace';
+    ctx.fillStyle = '#00e5ff';
+    ctx.fillText('USB TISKÁRNA · SPOOLER & RIP', 10, 17);
+
+    // Printer body on right side
+    const px = 190, py = 26, pw = 92, ph = 32;
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = this.stepIndex >= 5 ? '#00e5ff' : '#64748b';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeRect(px, py, pw, ph);
+    // Paper output slot
+    ctx.fillStyle = '#070b12';
+    ctx.fillRect(px + 12, py + ph - 6, pw - 24, 4);
+
+    // Emerging printed sheet when stepIndex >= 4
+    const sheetProgress = this.stepIndex >= 5 ? Math.min(1, 0.35 + this.stepProgress * 0.65) : (this.stepIndex === 4 ? 0.25 : 0);
+    if (sheetProgress > 0) {
+      const sh = Math.round(52 * sheetProgress);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(px + 16, py + ph - 4, pw - 32, sh);
+      // Printed text lines + CMYK strip
+      ctx.fillStyle = '#334155';
+      for (let ly = 6; ly < sh - 10; ly += 8) {
+        ctx.fillRect(px + 22, py + ph - 4 + ly, pw - 46 - (ly % 12), 2.5);
+      }
+      if (sh > 28) {
+        const cmyk = ['#06b6d4', '#ec4899', '#facc15', '#0f172a'];
+        cmyk.forEach((col, i) => {
+          ctx.fillStyle = col;
+          ctx.fillRect(px + 22 + i * 11, py + ph + sh - 12, 9, 4);
+        });
+      }
+    }
+
+    // Left status telemetry (6 steps: NVMe -> RAM -> CPU -> X870E -> USB -> Print)
+    const stages = [
+      { min: 0, text: '1. Čtení NVMe M.2_1', col: '#c084fc' },
+      { min: 1, text: '2. RAM Spooler', col: '#10b981' },
+      { min: 2, text: '3. CPU RIP (CMYK)', col: '#e2e8f0' },
+      { min: 3, text: '4. X870E → xHCI', col: '#f59e0b' },
+      { min: 4, text: '5. USB 2.0 Bulk', col: '#00e5ff' },
+      { min: 5, text: '6. Tisk str. 1/1', col: '#4ade80' }
+    ];
+    ctx.font = '600 9.5px Consolas, monospace';
+    stages.forEach((s, i) => {
+      ctx.fillStyle = this.stepIndex >= s.min ? s.col : 'rgba(148,163,184,0.28)';
+      ctx.fillText((this.stepIndex >= s.min ? '▶ ' : '  ') + s.text, 10, 34 + i * 13.5);
+    });
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`STAV: ${Math.round(pct * 100)}%`, 10, h - 6);
   }
 };

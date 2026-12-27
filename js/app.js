@@ -16,6 +16,7 @@
     level: 'basic',       // 'basic' | 'advanced'
     showGpu: true,
     showLabels: true,
+    voiceEnabled: true,
     soundEnabled: true,
     manualStep: false,
 
@@ -32,12 +33,13 @@
     stepProgress: 0,      // 0..1 animation progress along current step trace
     playing: false,
     speed: 1,
-    stepDuration: 2.35,   // seconds per step at 1x speed
+    stepDuration: 4.7,    // seconds per step at 1x speed (half pace of original 2.35s)
     selectedComp: 'CPU'
   };
 
   // DOM References
   const elViewport = document.getElementById('viewport');
+  const elThreeViewport = document.getElementById('three-viewport');
   const elCamera = document.getElementById('scene-camera');
   const elPivot = document.getElementById('board-pivot');
   const elBoardPlane = document.getElementById('board-plane');
@@ -60,6 +62,72 @@
 
   const elPlayBtn = document.getElementById('btn-play');
   const elKeyW = document.getElementById('btn-key-w');
+  const elVoiceBtn = document.getElementById('btn-toggle-voice');
+
+  // ElevenLabs pre-generated MP3 voiceover player (zero API key in browser)
+  const audioManifest = window.BoardSim.AUDIO_FILES || { basic: [], advanced: [] };
+  const voiceAudio = new Audio();
+  voiceAudio.preload = 'auto';
+  let voiceActiveForStep = false;
+  let voiceEndedForStep = false;
+  let voiceCurrentSrc = '';
+
+  function hasVoiceFile(level, stepId) {
+    const list = audioManifest[level];
+    return Array.isArray(list) && list.includes(stepId);
+  }
+
+  function stopVoice() {
+    voiceActiveForStep = false;
+    voiceEndedForStep = false;
+    voiceCurrentSrc = '';
+    try {
+      voiceAudio.pause();
+      voiceAudio.currentTime = 0;
+    } catch (_) {}
+    if (elVoiceBtn) elVoiceBtn.classList.remove('is-speaking');
+  }
+
+  function playVoiceForCurrentStep() {
+    if (!state.voiceEnabled) {
+      stopVoice();
+      return;
+    }
+    const sc = getScenario();
+    const step = sc.steps[state.stepIdx];
+    if (!step || !hasVoiceFile(state.level, step.id)) {
+      stopVoice();
+      return;
+    }
+    const src = `assets/audio/${state.level}/${step.id}.mp3`;
+    voiceActiveForStep = true;
+    voiceEndedForStep = false;
+
+    if (voiceCurrentSrc !== src) {
+      voiceCurrentSrc = src;
+      voiceAudio.src = src;
+    }
+    // Voice ALWAYS plays at natural 1.0x speed regardless of visual animation speed (0.5x / 1x / 2x)
+    voiceAudio.playbackRate = 1.0;
+    voiceAudio.play().then(() => {
+      if (elVoiceBtn) elVoiceBtn.classList.add('is-speaking');
+    }).catch(() => {
+      // If autoplay blocked or file missing, fall back silently to timed animation
+      voiceActiveForStep = false;
+      if (elVoiceBtn) elVoiceBtn.classList.remove('is-speaking');
+    });
+  }
+
+  voiceAudio.addEventListener('ended', () => {
+    voiceEndedForStep = true;
+    if (elVoiceBtn) elVoiceBtn.classList.remove('is-speaking');
+  });
+
+  voiceAudio.addEventListener('error', () => {
+    voiceActiveForStep = false;
+    voiceEndedForStep = true;
+    if (elVoiceBtn) elVoiceBtn.classList.remove('is-speaking');
+  });
 
   // Subtle Web Audio API tactile click synthesizer (offline, zero external audio files)
   let audioCtx = null;
@@ -113,11 +181,14 @@
   const elInspDesc = document.getElementById('insp-desc');
   const elInspManual = document.getElementById('insp-manual-ref');
 
-  const miniMonitor = new MiniMonitor(document.getElementById('mini-monitor-canvas'));
+  const miniMonitorCanvas = document.getElementById('mini-monitor-canvas');
+  const miniMonitor = new MiniMonitor(miniMonitorCanvas);
+  let scene3d = null;
 
   // Active SVG path element cache for silky 60fps stroke-dashoffset progression
   let activePathEl = null;
   let activePathLen = 0;
+  let activeExtraEls = [];
   let activeHeadEl = null;
   let activeFlowEl = null;
   let activeBusColor = '#00e5ff';
@@ -140,6 +211,31 @@
     buildScenarioList();
     buildBusLegend();
     buildHotspots();
+
+    // Initialize real Three.js WebGL 3D scene if available
+    if (window.THREE && window.BoardSim.Scene3D && elThreeViewport) {
+      try {
+        scene3d = new window.BoardSim.Scene3D(elThreeViewport, {
+          miniMonitorCanvas,
+          onSelectComponent: (compId) => {
+            playClickSound('default');
+            inspectComponent(compId);
+          },
+          onSelectPeripheral: (scenarioId) => {
+            playClickSound('key');
+            const idx = SCENARIOS.findIndex(s => s.id === scenarioId);
+            if (idx !== -1) {
+              if (scenarioId === 'key_w_move') triggerKeyW();
+              else selectScenario(idx, true);
+            }
+          }
+        });
+      } catch (err) {
+        console.warn('WebGL 3D fallback:', err);
+        scene3d = null;
+      }
+    }
+
     fitBoardToViewport();
     bindEvents();
     selectScenario(0, false);
@@ -167,10 +263,9 @@
         <div class="sc-icon">${sc.icon}</div>
         <div class="sc-meta">
           <div class="sc-top">
-            <span class="sc-num">Scénář ${sc.number}</span>
+            <div class="sc-title">${sc.shortTitle}</div>
             <span class="sc-key">${sc.hotkey}</span>
           </div>
-          <div class="sc-title">${sc.shortTitle}</div>
           <div class="sc-cat">${sc.category}</div>
         </div>
       `;
@@ -228,7 +323,7 @@
     updateCalloutScreenPosition();
   }
 
-  function setViewMode(mode, customAngles = null) {
+  function setViewMode(mode, preset = 'iso') {
     state.viewMode = mode;
     document.body.classList.toggle('mode-3d', mode === '3d');
     document.querySelectorAll('#view-mode-group .seg-btn').forEach(b => {
@@ -238,16 +333,25 @@
     if (mode === '2d') {
       state.rotX = 0;
       state.rotZ = 0;
+      if (scene3d) scene3d.setActive(false);
       elViewportHint.textContent = 'Tažením posouvej desku · Kolečkem přibližuj · Klikni na libovolnou součástku';
     } else {
-      state.rotX = customAngles ? customAngles.rx : 52;
-      state.rotZ = customAngles ? customAngles.rz : -24;
-      elViewportHint.textContent = 'Tažením myši otáčej desku ve 3D · Pravé tlačítko / Shift = posun · Kolečko = zoom';
+      if (scene3d) {
+        scene3d.setActive(true);
+        scene3d.setLayerMode(state.layerMode);
+        scene3d.setShowGpu(state.showGpu);
+        scene3d.setShowLabels(state.showLabels);
+        scene3d.setCameraPreset(typeof preset === 'string' ? preset : 'iso');
+        scene3d.setScenarioStep(getScenario(), state.stepIdx, state.playing);
+        scene3d.setSelectedComponent(state.selectedComp);
+      } else {
+        state.rotX = 52;
+        state.rotZ = -24;
+      }
+      elViewportHint.textContent = '3D WebGL: Levým tažením otáčej 360° · Pravým / Shift = posun · Kolečko = zoom · Klikni na 3D součástku';
     }
     applyCamera();
-    // Re-sync callout during CSS transition
-    setTimeout(updateCalloutScreenPosition, 280);
-    setTimeout(updateCalloutScreenPosition, 580);
+    setTimeout(updateCalloutScreenPosition, 200);
   }
 
   function setLayerMode(layer) {
@@ -257,6 +361,7 @@
     document.querySelectorAll('#layer-mode-group .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.layer === layer);
     });
+    if (scene3d) scene3d.setLayerMode(layer);
   }
 
   function setLevel(level) {
@@ -266,6 +371,10 @@
     });
     updateStepUI();
     inspectComponent(state.selectedComp);
+    if (state.playing) {
+      stopVoice();
+      playVoiceForCurrentStep();
+    }
   }
 
   // ---------------- SCENARIO & STEP ENGINE ----------------
@@ -304,7 +413,7 @@
         elMonitor.style.top = '44px';
         if (elMonitorSub) elMonitorSub.textContent = 'USB4 Type-C (40G + 8K)';
       } else {
-        elMonitor.style.top = '572px';
+        elMonitor.style.top = '594px';
         if (elMonitorSub) elMonitorSub.textContent = 'DisplayPort (z GPU)';
       }
     }
@@ -359,12 +468,23 @@
         'stroke-width': 5.5,
         filter: 'url(#glow-soft)'
       }));
+      (prev.extraPaths || []).forEach(ep => {
+        if (ep.gpuPower && !state.showGpu) return;
+        elCompletedGroup.appendChild(svgEl('path', {
+          d: pointsToPathD(ep.points),
+          class: 'trace-done',
+          stroke: pBus.color,
+          'stroke-width': 5.0,
+          filter: 'url(#glow-soft)'
+        }));
+      });
     }
 
     // 2. Build active animated progressive path
     elActiveGroup.innerHTML = '';
     elParticlesGroup.innerHTML = '';
     elPulseGroup.innerHTML = '';
+    activeExtraEls = [];
 
     const dActive = pointsToPathD(step.path);
     // Faint guide track for current step
@@ -386,6 +506,30 @@
     activePathLen = activePathEl.getTotalLength();
     activePathEl.style.strokeDasharray = `${activePathLen}`;
     activePathEl.style.strokeDashoffset = `${activePathLen}`;
+
+    // Secondary simultaneous branches (e.g., PSU -> GPU 12V power cable during POST step p2)
+    (step.extraPaths || []).forEach(ep => {
+      if (ep.gpuPower && !state.showGpu) return;
+      const dEx = pointsToPathD(ep.points);
+      elActiveGroup.appendChild(svgEl('path', {
+        d: dEx,
+        class: 'trace-bg',
+        stroke: bus.color,
+        'stroke-width': 7
+      }));
+      const exEl = svgEl('path', {
+        d: dEx,
+        class: 'trace-active',
+        stroke: bus.color,
+        'stroke-width': 6,
+        filter: 'url(#glow-strong)'
+      });
+      elActiveGroup.appendChild(exEl);
+      const exLen = exEl.getTotalLength();
+      exEl.style.strokeDasharray = `${exLen}`;
+      exEl.style.strokeDashoffset = `${exLen}`;
+      activeExtraEls.push({ el: exEl, len: exLen });
+    });
 
     activeFlowEl = svgEl('path', {
       d: dActive,
@@ -461,6 +605,14 @@
 
     updateStepUI();
     updateCalloutScreenPosition();
+    if (scene3d) scene3d.setScenarioStep(sc, state.stepIdx, state.playing);
+
+    // Start ElevenLabs narration for this step when playing
+    if (state.playing) {
+      playVoiceForCurrentStep();
+    } else {
+      stopVoice();
+    }
   }
 
   function updateStepUI() {
@@ -498,11 +650,24 @@
   }
 
   function updateCalloutScreenPosition() {
-    if (!elCalloutAnchor || !elViewport) return;
+    if (!elViewport) return;
     const vpRect = elViewport.getBoundingClientRect();
-    const aRect = elCalloutAnchor.getBoundingClientRect();
-    let x = aRect.left - vpRect.left;
-    let y = aRect.top - vpRect.top;
+    let x, y;
+
+    if (state.viewMode === '3d' && scene3d) {
+      const sc = getScenario();
+      const step = sc && sc.steps[state.stepIdx];
+      const comp = step && COMPONENTS[step.component];
+      if (!comp) return;
+      const proj = scene3d.projectBoardPoint(comp.cx, comp.cy);
+      x = proj.x;
+      y = proj.y;
+    } else {
+      if (!elCalloutAnchor) return;
+      const aRect = elCalloutAnchor.getBoundingClientRect();
+      x = aRect.left - vpRect.left;
+      y = aRect.top - vpRect.top;
+    }
 
     // Keep bubble comfortably inside viewport bounds
     x = Math.max(135, Math.min(vpRect.width - 135, x));
@@ -516,6 +681,7 @@
     const comp = COMPONENTS[compId];
     if (!comp) return;
     state.selectedComp = compId;
+    if (scene3d) scene3d.setSelectedComponent(compId);
 
     document.querySelectorAll('.comp-hotspot').forEach(h => {
       h.classList.toggle('selected', h.dataset.comp === compId);
@@ -535,6 +701,7 @@
     playClickSound('key');
     elKeyW.classList.add('pressed');
     setTimeout(() => elKeyW.classList.remove('pressed'), 220);
+    if (scene3d) scene3d.triggerKeyWVisual();
 
     const wIdx = SCENARIOS.findIndex(s => s.id === 'key_w_move');
     if (wIdx !== -1) selectScenario(wIdx, true);
@@ -554,15 +721,20 @@
         state.stepProgress += (dt * state.speed) / state.stepDuration;
         if (state.stepProgress >= 1) {
           state.stepProgress = 1;
-          if (state.manualStep) {
-            state.playing = false;
-            updatePlayBtn();
-          } else if (state.stepIdx < sc.steps.length - 1) {
-            enterStep(state.stepIdx + 1);
-          } else {
-            // Brief pause at end of full trace, then pause cleanly so student can study full path
-            state.playing = false;
-            updatePlayBtn();
+          // When voiceover is active for this step, NEVER advance vectors to the next step until voice finishes!
+          const waitingForVoice = voiceActiveForStep && !voiceEndedForStep;
+          if (!waitingForVoice) {
+            if (state.manualStep) {
+              state.playing = false;
+              stopVoice();
+              updatePlayBtn();
+            } else if (state.stepIdx < sc.steps.length - 1) {
+              enterStep(state.stepIdx + 1);
+            } else {
+              // Brief pause at end of full trace, then pause cleanly so student can study full path
+              state.playing = false;
+              updatePlayBtn();
+            }
           }
         }
       }
@@ -572,6 +744,11 @@
         const isIdleZero = !state.playing && state.stepIdx === 0 && state.stepProgress === 0;
         const eased = Math.min(1, Math.max(0, state.stepProgress * 1.35));
         activePathEl.style.strokeDashoffset = `${activePathLen * (1 - eased)}`;
+        activeExtraEls.forEach(ex => {
+          // GPU power branch starts once power reaches the PSU (~45% of p2)
+          const exProg = Math.min(1, Math.max(0, (eased - 0.35) / 0.65));
+          ex.el.style.strokeDashoffset = `${ex.len * (1 - exProg)}`;
+        });
 
         const pt = activePathEl.getPointAtLength(activePathLen * eased);
         if (activeHeadEl && pt) {
@@ -582,12 +759,10 @@
         if (activeFlowEl) {
           activeFlowEl.style.opacity = eased > 0.65 ? '0.8' : '0';
         }
+        elPulseGroup.style.opacity = isIdleZero ? '0' : '1';
       }
 
-      // Keep floating callout smoothly synced even during 2D <-> 3D CSS transitions
-      updateCalloutScreenPosition();
-
-      // Update live miniature monitor
+      // Update live miniature monitor (also feeds the live 3D Monitor screen texture!)
       miniMonitor.setState({
         mode: sc.monitorMode,
         stepIndex: state.stepIdx,
@@ -596,6 +771,14 @@
         active: state.playing
       });
       miniMonitor.render(dt);
+
+      // Update real Three.js 3D scene when in 3D mode
+      if (scene3d && state.viewMode === '3d') {
+        scene3d.update(dt, state);
+      }
+
+      // Keep floating callout smoothly synced in both 2D and 3D
+      updateCalloutScreenPosition();
 
       requestAnimationFrame(frame);
     }
@@ -633,6 +816,7 @@
       state.showGpu = !state.showGpu;
       btnGpu.classList.toggle('active', state.showGpu);
       elBoardPlane.classList.toggle('hide-gpu', !state.showGpu);
+      if (scene3d) scene3d.setShowGpu(state.showGpu);
     });
 
     const btnLabels = document.getElementById('btn-toggle-labels');
@@ -640,14 +824,28 @@
       state.showLabels = !state.showLabels;
       btnLabels.classList.toggle('active', state.showLabels);
       elBoardPlane.classList.toggle('hide-labels', !state.showLabels);
+      if (scene3d) scene3d.setShowLabels(state.showLabels);
     });
+
+    if (elVoiceBtn) {
+      elVoiceBtn.addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        elVoiceBtn.classList.toggle('active', state.voiceEnabled);
+        elVoiceBtn.textContent = state.voiceEnabled ? '🎙️ Hlas' : '🔇 Hlas';
+        if (!state.voiceEnabled) {
+          stopVoice();
+        } else if (state.playing) {
+          playVoiceForCurrentStep();
+        }
+      });
+    }
 
     const btnSound = document.getElementById('btn-toggle-sound');
     if (btnSound) {
       btnSound.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         btnSound.classList.toggle('active', state.soundEnabled);
-        btnSound.textContent = state.soundEnabled ? '🔊 Zvuk' : '🔇 Zvuk';
+        btnSound.textContent = state.soundEnabled ? '🔊 Klik' : '🔇 Klik';
       });
     }
 
@@ -677,22 +875,47 @@
       if (state.playing) {
         elCallout.classList.remove('hidden');
         elHotkeyHint.innerHTML = `<kbd>${sc.hotkey}</kbd> ${sc.title} · <span style="color:#94a3b8">Mezerník = pauza, ←/→ = kroky</span>`;
+        if (voiceActiveForStep && voiceCurrentSrc && !voiceEndedForStep) {
+          voiceAudio.playbackRate = 1.0;
+          voiceAudio.play().then(() => {
+            if (elVoiceBtn) elVoiceBtn.classList.add('is-speaking');
+          }).catch(() => {});
+        } else {
+          playVoiceForCurrentStep();
+        }
+      } else {
+        voiceAudio.pause();
+        if (elVoiceBtn) elVoiceBtn.classList.remove('is-speaking');
       }
       updatePlayBtn();
     });
 
     document.getElementById('btn-prev').addEventListener('click', () => {
       state.playing = false;
+      stopVoice();
       updatePlayBtn();
       enterStep(Math.max(0, state.stepIdx - 1));
       state.stepProgress = 1;
     });
 
+    document.getElementById('btn-stop').addEventListener('click', () => {
+      stopVoice();
+      miniMonitor.reset(true);
+      selectScenario(0, false);
+      inspectComponent('CPU');
+      modal.classList.add('hidden');
+      if (state.viewMode === '3d' && scene3d) {
+        scene3d.setCameraPreset('reset');
+      } else {
+        fitBoardToViewport();
+      }
+    });
+
     document.getElementById('btn-next').addEventListener('click', () => {
       const sc = getScenario();
       if (state.stepIdx < sc.steps.length - 1) {
-        enterStep(state.stepIdx + 1);
         state.playing = true;
+        enterStep(state.stepIdx + 1);
         updatePlayBtn();
       } else {
         selectScenario(state.scenarioIdx, true);
@@ -706,6 +929,7 @@
     document.querySelectorAll('.spd-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.speed = parseFloat(btn.dataset.speed);
+        // Never change voiceAudio.playbackRate — voice always stays at natural 1.0x speed
         document.querySelectorAll('.spd-btn').forEach(b => b.classList.toggle('active', b === btn));
       });
     });
@@ -726,29 +950,54 @@
       });
     }
 
+    // Interactive Printer peripheral click -> launch Scenario 9
+    const elPrinter = document.getElementById('periph-printer');
+    if (elPrinter) {
+      elPrinter.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const prIdx = SCENARIOS.findIndex(s => s.id === 'usb_print');
+        if (prIdx !== -1) selectScenario(prIdx, true);
+      });
+    }
+
     // Camera presets
     document.getElementById('btn-cam-top').addEventListener('click', () => setViewMode('2d'));
-    document.getElementById('btn-cam-iso').addEventListener('click', () => setViewMode('3d', { rx: 52, rz: -24 }));
-    document.getElementById('btn-cam-io').addEventListener('click', () => setViewMode('3d', { rx: 64, rz: 42 }));
+    document.getElementById('btn-cam-iso').addEventListener('click', () => setViewMode('3d', 'iso'));
+    const btnDetail = document.getElementById('btn-cam-detail');
+    if (btnDetail) btnDetail.addEventListener('click', () => setViewMode('3d', 'detail'));
+    document.getElementById('btn-cam-io').addEventListener('click', () => setViewMode('3d', 'io'));
     document.getElementById('btn-cam-zoom-in').addEventListener('click', () => {
-      state.zoom = Math.min(1.5, state.zoom * 1.15);
-      applyCamera();
+      if (state.viewMode === '3d' && scene3d) {
+        scene3d.zoomBy(1.18);
+      } else {
+        state.zoom = Math.min(1.5, state.zoom * 1.15);
+        applyCamera();
+      }
     });
     document.getElementById('btn-cam-zoom-out').addEventListener('click', () => {
-      state.zoom = Math.max(0.32, state.zoom / 1.15);
-      applyCamera();
+      if (state.viewMode === '3d' && scene3d) {
+        scene3d.zoomBy(0.85);
+      } else {
+        state.zoom = Math.max(0.32, state.zoom / 1.15);
+        applyCamera();
+      }
     });
     document.getElementById('btn-cam-reset').addEventListener('click', () => {
-      fitBoardToViewport();
-      setViewMode(state.viewMode);
+      if (state.viewMode === '3d' && scene3d) {
+        scene3d.setCameraPreset('reset');
+      } else {
+        fitBoardToViewport();
+        setViewMode(state.viewMode);
+      }
     });
 
-    // Mouse Drag (Orbit in 3D, Pan in 2D or Shift/Right-drag) & Wheel Zoom
+    // Mouse Drag (2D pan/zoom — 3D orbit/pan/zoom is handled directly inside Scene3D)
     let dragging = false;
     let dragMode = 'pan';
     let lastX = 0, lastY = 0;
 
     elViewport.addEventListener('mousedown', (e) => {
+      if (state.viewMode === '3d' && scene3d) return;
       if (e.target.closest('button')) return;
       dragging = true;
       lastX = e.clientX;
@@ -784,6 +1033,7 @@
     elViewport.addEventListener('contextmenu', (e) => e.preventDefault());
 
     elViewport.addEventListener('wheel', (e) => {
+      if (state.viewMode === '3d' && scene3d) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.09 : 0.92;
       state.zoom = Math.max(0.32, Math.min(1.65, state.zoom * factor));
@@ -824,6 +1074,7 @@
 
     window.addEventListener('resize', () => {
       fitBoardToViewport();
+      if (scene3d) scene3d.resize();
     });
   }
 
