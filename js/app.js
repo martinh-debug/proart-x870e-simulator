@@ -200,6 +200,44 @@
     return n;
   }
 
+  // 2D peripheral center Y anchors matching spacious 2D layout (leaves 3D scene completely untouched)
+  const PERIPH_2D_Y = {
+    keyboard: 146,
+    usbdrive: 242,
+    router: 334,
+    printer: 426,
+    wifi_ant: 518,
+    headphones: 610,
+    monitor: 714,
+    monitor_usb4: 50
+  };
+
+  function adaptPathFor2D(pts, step, scenario) {
+    if (!pts || pts.length < 2) return pts;
+    const pid = step && step.peripheral;
+    if (!pid || pid === 'psu') return pts;
+    const key = (pid === 'monitor' && scenario && scenario.id === 'usb4_dpin') ? 'monitor_usb4' : pid;
+    const targetY = PERIPH_2D_Y[key];
+    if (targetY === undefined) return pts;
+
+    const out = pts.map(p => [p[0], p[1]]);
+    const first = out[0];
+    const last = out[out.length - 1];
+
+    // If signal starts from a left peripheral (x <= -60), route cleanly from card center (-92, targetY)
+    if (first[0] <= -60) {
+      out[0] = [-92, targetY];
+      out.splice(1, 0, [-28, targetY], [-28, first[1]]);
+    }
+    // If signal exits into a left peripheral (x <= -60), route cleanly into card center (-92, targetY)
+    if (last[0] <= -60) {
+      const origY = last[1];
+      out[out.length - 1] = [-28, origY];
+      out.push([-28, targetY], [-92, targetY]);
+    }
+    return out;
+  }
+
   function pointsToPathD(pts) {
     if (!pts || pts.length === 0) return '';
     return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
@@ -246,9 +284,9 @@
   function fitBoardToViewport() {
     const rect = elViewport.getBoundingClientRect();
     const fitH = (rect.height - 96) / 1060;
-    const fitW = (rect.width - 60) / 1320;
-    state.zoom = Math.max(0.36, Math.min(0.86, Math.min(fitH, fitW)));
-    state.panX = 0;
+    const fitW = (rect.width - 48) / 1490;
+    state.zoom = Math.max(0.34, Math.min(0.84, Math.min(fitH, fitW)));
+    state.panX = 16;
     state.panY = 4;
     applyCamera();
   }
@@ -405,15 +443,15 @@
       if (node) node.classList.add('is-relevant');
     });
 
-    // Position monitor next to USB4 EC1 in Scenario 6 (cleanly above keyboard), or next to GPU DisplayPort otherwise
+    // Position monitor next to USB4 EC1 in Scenario 6 (cleanly above keyboard), or below headphones otherwise
     const elMonitor = document.getElementById('periph-monitor');
     const elMonitorSub = document.getElementById('periph-monitor-sub');
     if (elMonitor) {
       if (sc.id === 'usb4_dpin') {
-        elMonitor.style.top = '44px';
+        elMonitor.style.top = '22px';
         if (elMonitorSub) elMonitorSub.textContent = 'USB4 Type-C (40G + 8K)';
       } else {
-        elMonitor.style.top = '594px';
+        elMonitor.style.top = '686px';
         if (elMonitorSub) elMonitorSub.textContent = 'DisplayPort (z GPU)';
       }
     }
@@ -460,7 +498,7 @@
     for (let i = 0; i < state.stepIdx; i++) {
       const prev = sc.steps[i];
       const pBus = BUS_TYPES[prev.bus] || BUS_TYPES.usb;
-      const d = pointsToPathD(prev.path);
+      const d = pointsToPathD(adaptPathFor2D(prev.path, prev, sc));
       elCompletedGroup.appendChild(svgEl('path', {
         d,
         class: 'trace-done',
@@ -486,7 +524,8 @@
     elPulseGroup.innerHTML = '';
     activeExtraEls = [];
 
-    const dActive = pointsToPathD(step.path);
+    const activePts2D = adaptPathFor2D(step.path, step, sc);
+    const dActive = pointsToPathD(activePts2D);
     // Faint guide track for current step
     elActiveGroup.appendChild(svgEl('path', {
       d: dActive,
@@ -540,7 +579,7 @@
     elActiveGroup.appendChild(activeFlowEl);
 
     // Bright glowing signal comet head
-    const startPt = step.path[0];
+    const startPt = activePts2D[0];
     activeHeadEl = svgEl('circle', {
       cx: startPt[0],
       cy: startPt[1],

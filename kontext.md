@@ -1,7 +1,7 @@
 # Kontext projektu — Simulátor základní desky ASUS ProArt X870E-CREATOR WIFI
 
 > Tento soubor slouží jako kompletní paměť projektu pro snadné navázání v dalších konverzacích.
-> **Poslední aktualizace:** 27. 12. 2026
+> **Poslední aktualizace:** 29. 12. 2026
 
 ---
 
@@ -69,7 +69,8 @@
     powershell -ExecutionPolicy Bypass -File "C:\Users\marti\.gemini\antigravity\scratch\proart-x870e-simulator\generate-voice.ps1" -OnlyIds "p1,w2" -Level basic -Force
     ```
 - **Levá lišta scénářů:** odstraněny popisky `Scénář 1..9`, čisté názvy včetně `Zmáčknutí klávesy W → Monitor` a `Připojení USB Flash/HDD → NVMe`.
-- **Horní lišta:** zlaté štítky `POHLED`, `VRSTVA DESKY`, `VÝKLAD` ve stylu `ProArt`, přičemž `VÝKLAD` je zarovnán zcela doprava.
+- **Horní lišta a pravý panel (29. 12. 2026):** zlaté štítky `POHLED`, `VRSTVA DESKY`, `VÝKLAD` ve stylu `ProArt`; přepínač **`VÝKLAD` (`Základní` / `Pokročilý`)** přesunut na vršek pravého panelu nad výklad kroků (vycentrován, na úrovni kamerové lišty `2D / 3D Izo / Detail / I/O bok`); rychlé přepínače (`GPU karta`, `Popisky`, `🎙️ Hlas`, `🔊 Klik`, `Zadní I/O`) zarovnány zcela doprava v horní liště.
+- **2D periferie (29. 12. 2026):** aktivní/používané 2D periferie zvětšeny o 25 % (`scale(1.25)`) a odsazeny směrem ven od desky se zvětšenými vertikálními rozestupy bez překryvu a s přesným napojením 2D tras (`adaptPathFor2D`). 3D pohled beze změny.
 
 ---
 

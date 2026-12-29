@@ -43,22 +43,13 @@
           </div>
         </div>
 
-        <!-- Quick toggles -->
+        <!-- Quick toggles (far right) -->
         <div class="control-group toggles-group">
           <button class="toggle-chip active" id="btn-toggle-gpu" title="Zobrazit/skrýt osazenou grafickou kartu v PCIe 5.0 x16">GPU karta</button>
           <button class="toggle-chip active" id="btn-toggle-labels" title="Zobrazit popisky součástek na desce">Popisky</button>
           <button class="toggle-chip active" id="btn-toggle-voice" title="Zapnout/vypnout hlasový komentář (ElevenLabs)">🎙️ Hlas</button>
           <button class="toggle-chip active" id="btn-toggle-sound" title="Zapnout/vypnout jemný zvuk kliknutí">🔊 Klik</button>
           <button class="toggle-chip" id="btn-rear-io" title="Detailní fotografie zadního I/O panelu">Zadní I/O</button>
-        </div>
-
-        <!-- Education Level Switcher (far right) -->
-        <div class="control-group level-group" title="Úroveň odbornosti výkladu">
-          <span class="group-label">Výklad</span>
-          <div class="segmented" id="level-mode-group">
-            <button class="seg-btn active" data-level="basic">Základní</button>
-            <button class="seg-btn" data-level="advanced">Pokročilý</button>
-          </div>
         </div>
       </div>
     </header>
@@ -307,8 +298,17 @@
         </div>
       </section>
 
-      <!-- RIGHT PANEL: STEP EXPLANATION, TELEMETRY, LIVE MONITOR & INSPECTOR -->
+      <!-- RIGHT PANEL: LEVEL SWITCHER, STEP EXPLANATION, TELEMETRY, LIVE MONITOR & INSPECTOR -->
       <aside class="sidebar-right">
+        <!-- Education Level Switcher (top of right panel, centered, aligned with viewport camera bar) -->
+        <div class="sidebar-level-bar" title="Úroveň odbornosti výkladu">
+          <span class="group-label">Výklad</span>
+          <div class="segmented" id="level-mode-group">
+            <button class="seg-btn active" data-level="basic">Základní</button>
+            <button class="seg-btn" data-level="advanced">Pokročilý</button>
+          </div>
+        </div>
+
         <!-- Active Step Card -->
         <div class="card step-card">
           <div class="card-head">
