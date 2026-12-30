@@ -163,14 +163,19 @@ html, body {
 }
 
 .toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   background: #0a0f18;
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   font-size: 11.5px;
   font-weight: 600;
-  padding: 5px 9px;
+  padding: 5px 10px;
   border-radius: 7px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.18s ease;
 }
 
@@ -1212,6 +1217,13 @@ html, body {
   z-index: 22;
 }
 
+.playback-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .playback-buttons {
   display: flex;
   align-items: center;
@@ -1257,9 +1269,10 @@ html, body {
   flex: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 8px;
   min-width: 0;
+  margin-left: auto;
 }
 
 .stepper-label {
@@ -1273,21 +1286,11 @@ html, body {
 .stepper-track {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 6px;
   min-width: 0;
   overflow-x: auto;
   padding: 2px 4px;
-}
-
-.manual-step-active .stepper-label {
-  color: #67e8f9;
-}
-
-.manual-step-active #btn-next {
-  border-color: rgba(0, 229, 255, 0.65);
-  color: #67e8f9;
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
 }
 
 .step-node {

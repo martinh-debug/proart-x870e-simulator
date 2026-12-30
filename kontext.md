@@ -1,7 +1,7 @@
 # Kontext projektu — Simulátor základní desky ASUS ProArt X870E-CREATOR WIFI
 
 > Tento soubor slouží jako kompletní paměť projektu pro snadné navázání v dalších konverzacích.
-> **Poslední aktualizace:** 29. 12. 2026
+> **Poslední aktualizace:** 30. 12. 2026
 
 ---
 
@@ -59,7 +59,9 @@
 
 ## 5. Klíčová uživatelská nastavení a chování
 - **Po načtení / obnovení stránky (F5) ani po kliknutí na `⏹ Stop`** se simulace sama nespouští — zůstává čistě připravená na 1. scénáři (*Start PC*).
-- **Ovládání přehrávání:** `▶ Přehrát / ⏸ Pauza`, `⏮`, **`⏹ Stop`** (zastaví výklad a vrátí vše do výchozího stavu), `⏭`, `↻`, před kroky popisek **`Jednotlivé kroky:`**, režim **`Krokovat ručně`**.
+- **Ovládání přehrávání a skutečné jednotlivé krokování (30. 12. 2026):**
+  - **Vlevo:** `▶ Přehrát / ⏸ Pauza`, `⏮`, **`⏹ Stop`** (zastaví výklad a vrátí vše do výchozího stavu), `⏭`, `↻` a hned za `↻` rychlosti **`0.5× | 1× | 2×`**.
+  - **Vpravo:** **`Jednotlivé kroky:`** s barevnými čísly kroků (tlačítko *Krokovat ručně* odstraněno). Kliknutí na konkrétní číslo spustí **pouze tento jediný krok** (`singleStepOnly = true`: animace vektoru + celý hlas) a po dokončení se zastaví bez přechodu na další krok. Kliknutí na `▶ Přehrát` nebo výběr scénáře přehrává celý scénář plynule.
 - **Rychlosti animace (zpomaleno na polovinu):** `0.5×` = 9,4 s, `1×` = 4,7 s, `2×` = 2,35 s na krok (`stepDuration = 4.7`).
 - **Hlasový výklad (ElevenLabs `eleven_v4`, hlas `Martin TVY` / `Hu7ssBNZP90BWnGlw4bH`):**
   - Všech **98 MP3** (`49 basic` + `49 advanced`) je vygenerováno a uloženo v `assets/audio/`.
@@ -69,7 +71,11 @@
     powershell -ExecutionPolicy Bypass -File "C:\Users\marti\.gemini\antigravity\scratch\proart-x870e-simulator\generate-voice.ps1" -OnlyIds "p1,w2" -Level basic -Force
     ```
 - **Levá lišta scénářů:** odstraněny popisky `Scénář 1..9`, čisté názvy včetně `Zmáčknutí klávesy W → Monitor` a `Připojení USB Flash/HDD → NVMe`.
-- **Horní lišta a pravý panel (29. 12. 2026):** zlaté štítky `POHLED`, `VRSTVA DESKY`, `VÝKLAD` ve stylu `ProArt`; přepínač **`VÝKLAD` (`Základní` / `Pokročilý`)** přesunut na vršek pravého panelu nad výklad kroků (vycentrován, na úrovni kamerové lišty `2D / 3D Izo / Detail / I/O bok`); rychlé přepínače (`GPU karta`, `Popisky`, `🎙️ Hlas`, `🔊 Klik`, `Zadní I/O`) zarovnány zcela doprava v horní liště.
+- **Horní lišta, název listu a pravý panel (29.–30. 12. 2026):**
+  - Název záložky prohlížeče (`<title>` i `og:title`): **`Simulátor základní desky`**.
+  - Zlaté štítky `POHLED`, `VRSTVA DESKY`, `VÝKLAD` ve stylu `ProArt`; **`Zadní I/O`** přesunuto přímo k **`VRSTVA DESKY`** za `Schéma`.
+  - Přepínač **`VÝKLAD` (`Základní` / `Pokročilý`)** přesunut na vršek pravého panelu nad výklad kroků (vycentrován, na úrovni kamerové lišty `2D / 3D Izo / Detail / I/O bok`).
+  - Rychlé přepínače zcela vpravo nahoře: **`GPU karta`**, **`Popisky`**, **`Hlas`**, **`Klik`** — bez ikon, jednotné písmo a vycentrované texty.
 - **2D periferie (29. 12. 2026):** aktivní/používané 2D periferie zvětšeny o 25 % (`scale(1.25)`) a odsazeny směrem ven od desky se zvětšenými vertikálními rozestupy bez překryvu a s přesným napojením 2D tras (`adaptPathFor2D`). 3D pohled beze změny.
 
 ---

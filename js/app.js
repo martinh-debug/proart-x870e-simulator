@@ -18,7 +18,7 @@
     showLabels: true,
     voiceEnabled: true,
     soundEnabled: true,
-    manualStep: false,
+    singleStepOnly: false,
 
     // Camera state
     zoom: 0.62,
@@ -424,6 +424,7 @@
     state.scenarioIdx = idx;
     state.stepIdx = 0;
     state.stepProgress = 0;
+    state.singleStepOnly = false;
     state.playing = autoPlay;
     miniMonitor.reset();
 
@@ -474,6 +475,8 @@
       btn.title = `${i + 1}. ${st.callout}`;
       btn.addEventListener('click', () => {
         playClickSound('step');
+        // Execute ONLY this selected single step — stop cleanly after vector + voice finish
+        state.singleStepOnly = true;
         state.stepIdx = i;
         state.stepProgress = 0;
         state.playing = true;
@@ -763,9 +766,9 @@
           // When voiceover is active for this step, NEVER advance vectors to the next step until voice finishes!
           const waitingForVoice = voiceActiveForStep && !voiceEndedForStep;
           if (!waitingForVoice) {
-            if (state.manualStep) {
+            if (state.singleStepOnly) {
+              // Single-step execution finished: stop cleanly without advancing to the next step
               state.playing = false;
-              stopVoice();
               updatePlayBtn();
             } else if (state.stepIdx < sc.steps.length - 1) {
               enterStep(state.stepIdx + 1);
@@ -870,7 +873,6 @@
       elVoiceBtn.addEventListener('click', () => {
         state.voiceEnabled = !state.voiceEnabled;
         elVoiceBtn.classList.toggle('active', state.voiceEnabled);
-        elVoiceBtn.textContent = state.voiceEnabled ? '🎙️ Hlas' : '🔇 Hlas';
         if (!state.voiceEnabled) {
           stopVoice();
         } else if (state.playing) {
@@ -884,16 +886,8 @@
       btnSound.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         btnSound.classList.toggle('active', state.soundEnabled);
-        btnSound.textContent = state.soundEnabled ? '🔊 Klik' : '🔇 Klik';
       });
     }
-
-    const btnManual = document.getElementById('btn-manual-step');
-    btnManual.addEventListener('click', () => {
-      state.manualStep = !state.manualStep;
-      btnManual.classList.toggle('active', state.manualStep);
-      document.querySelector('.playback-bar').classList.toggle('manual-step-active', state.manualStep);
-    });
 
     // Rear I/O modal
     const modal = document.getElementById('rear-io-modal');
@@ -906,8 +900,15 @@
     // Playback controls
     elPlayBtn.addEventListener('click', () => {
       const sc = getScenario();
-      if (!state.playing && state.stepIdx === sc.steps.length - 1 && state.stepProgress >= 0.99) {
-        selectScenario(state.scenarioIdx, true);
+      state.singleStepOnly = false;
+      if (!state.playing && state.stepProgress >= 0.99) {
+        if (state.stepIdx < sc.steps.length - 1) {
+          state.playing = true;
+          enterStep(state.stepIdx + 1);
+          updatePlayBtn();
+        } else {
+          selectScenario(state.scenarioIdx, true);
+        }
         return;
       }
       state.playing = !state.playing;
